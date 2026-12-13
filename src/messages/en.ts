@@ -1,6 +1,30 @@
 import type { DictionaryShape } from "./id";
 
 export const en = {
+  home: {
+    viewExperience: "View experience",
+    experienceEyebrow: "Two fields, one way of thinking",
+    experienceTitle: "Experience in two fields.",
+    experienceIntro: "I build applications and work with data through two complementary internships.",
+    internships: [
+      {
+        role: "Software Engineer Intern",
+        organization: "PT Mudapedia Digital Indonesia",
+        period: "Feb–May 2026",
+        contribution: "Developed web application features and REST API integrations with Next.js, TypeScript, Supabase, and PostgreSQL; collaborated through Agile sprints and code reviews.",
+        caseStudyLabel: "Explore software projects",
+        href: "/projects/software-engineering",
+      },
+      {
+        role: "Data Scientist Intern",
+        organization: "Social Economic Accelerator Lab (SEAL) · Diskominfo East Java project",
+        period: "2026–present",
+        contribution: "Supported regional indicator analysis, BPS/SIMDASI data processing automation, and a prototype data-driven AI article assistant.",
+        caseStudyLabel: "View the Perlinsos case study",
+        href: "/projects/perlinsos-jatim-pipeline",
+      },
+    ],
+  },
   nav: {
     home: "Home",
     about: "About",

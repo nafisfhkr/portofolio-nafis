@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import Contact from "@/components/sections/Contact";
+import HomeExperience from "@/components/home/HomeExperience";
+import "@/components/home/HomeSection.css";
 import PointBustTemplate from "@/components/ui/point-bust-template";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -24,7 +26,7 @@ export default async function Home({
       headline={"M NAFIS\nFAKHRUDIN"}
       name="M Nafis Fakhrudin"
       email={dictionary.contact.email}
-      heroAction={{ label: locale === "id" ? "Lihat pengalaman" : "View experience", href: "#experience" }}
+      heroAction={{ label: dictionary.home.viewExperience, href: "#experience" }}
       categoryLinks={[
         {
           label: dictionary.nav.softwareProjects,
@@ -36,7 +38,8 @@ export default async function Home({
         },
       ]}
     />
-    <main id="experience">
+    <main>
+        <HomeExperience copy={dictionary.home} locale={locale} />
         <div id="contact">
           <Contact copy={dictionary.contact} />
         </div>

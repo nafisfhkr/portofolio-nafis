@@ -1,4 +1,28 @@
 export const id = {
+  home: {
+    viewExperience: "Lihat pengalaman",
+    experienceEyebrow: "Dua bidang, satu cara berpikir",
+    experienceTitle: "Pengalaman di dua bidang.",
+    experienceIntro: "Saya membangun aplikasi dan mengolah data melalui dua pengalaman magang yang saling melengkapi.",
+    internships: [
+      {
+        role: "Software Engineer Intern",
+        organization: "PT Mudapedia Digital Indonesia",
+        period: "Feb–Mei 2026",
+        contribution: "Mengembangkan fitur aplikasi web dan integrasi REST API menggunakan Next.js, TypeScript, Supabase, dan PostgreSQL; berkolaborasi dalam sprint Agile dan peninjauan kode.",
+        caseStudyLabel: "Jelajahi proyek software",
+        href: "/projects/software-engineering",
+      },
+      {
+        role: "Data Scientist Intern",
+        organization: "Social Economic Accelerator Lab (SEAL) · Proyek Diskominfo Jawa Timur",
+        period: "2026–sekarang",
+        contribution: "Mendukung analisis indikator daerah, otomasi pengolahan data BPS/SIMDASI, dan prototipe asisten artikel berbasis data dan AI.",
+        caseStudyLabel: "Lihat studi kasus Perlinsos",
+        href: "/projects/perlinsos-jatim-pipeline",
+      },
+    ],
+  },
   nav: {
     home: "Beranda",
     about: "Tentang",
