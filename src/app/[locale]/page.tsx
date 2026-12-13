@@ -1,10 +1,13 @@
 import { notFound } from "next/navigation";
 import Contact from "@/components/sections/Contact";
 import HomeExperience from "@/components/home/HomeExperience";
+import HomeProjects from "@/components/home/HomeProjects";
+import HomeProcess from "@/components/home/HomeProcess";
 import "@/components/home/HomeSection.css";
 import PointBustTemplate from "@/components/ui/point-bust-template";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { getFeaturedProjects } from "@/data/projects";
 
 export default async function Home({
   params,
@@ -18,6 +21,10 @@ export default async function Home({
   }
 
   const dictionary = getDictionary(locale);
+  const categoryLinks = [
+    { label: dictionary.nav.softwareProjects, href: `/${locale}/projects/software-engineering` },
+    { label: dictionary.nav.dataProjects, href: `/${locale}/projects/data-science` },
+  ];
   return (
     <>
     <PointBustTemplate
@@ -27,19 +34,12 @@ export default async function Home({
       name="M Nafis Fakhrudin"
       email={dictionary.contact.email}
       heroAction={{ label: dictionary.home.viewExperience, href: "#experience" }}
-      categoryLinks={[
-        {
-          label: dictionary.nav.softwareProjects,
-          href: `/${locale}/projects/software-engineering`,
-        },
-        {
-          label: dictionary.nav.dataProjects,
-          href: `/${locale}/projects/data-science`,
-        },
-      ]}
+      categoryLinks={categoryLinks as [typeof categoryLinks[number], typeof categoryLinks[number]]}
     />
     <main>
         <HomeExperience copy={dictionary.home} locale={locale} />
+        <HomeProjects projects={getFeaturedProjects()} locale={locale} copy={dictionary.home} categoryLinks={categoryLinks} />
+        <HomeProcess copy={dictionary.home} />
         <div id="contact">
           <Contact copy={dictionary.contact} />
         </div>
