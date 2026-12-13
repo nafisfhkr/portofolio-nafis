@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import * as THREE from "three"
-import NextImage from "next/image"
 import type { Locale } from "@/lib/i18n/config"
 import { useLenis } from "lenis/react"
 
@@ -32,10 +31,9 @@ export type PointBustTemplateProps = {
   email?: string
   /** Point density in the portrait scene. */
   points?: number
-  projects: [PointBustCard, PointBustCard, ...PointBustCard[]]
   categoryLinks: [PointBustCategoryLink, PointBustCategoryLink]
+  heroAction: { label: string; href: string }
   portrait?: string
-  afterStage?: React.ReactNode
   className?: string
   style?: React.CSSProperties
 }
@@ -43,7 +41,7 @@ export type PointBustTemplateProps = {
 const COPY = {
   id: {
     menu: "Buka menu", closeMenu: "Tutup menu", main: "Navigasi utama", localTime: "Waktu lokal", status: "Portfolio",
-    sections: [{ id: "work", label: "Karya", note: "Pilihan proyek" }, { id: "process", label: "Proses", note: "Cara saya mengerjakan" }, { id: "build", label: "Fokus", note: "Software dan data" }],
+    sections: [{ id: "experience", label: "Pengalaman", note: "Magang di dua bidang" }],
     contact: "Hubungi saya", open: "Mahasiswa dan intern", folio: "Portfolio · Indonesia", role: "menghubungkan software engineering", role2: "dan data science.",
     workLabel: "Proyek pilihan", workTitle: "Belajar lewat", workTitle2: "membangun solusi.", openCase: "Buka studi kasus", categoryPrompt: "Jelajahi berdasarkan bidang", tools: ["Software", "Data", "Machine Learning"],
     compose: "Lihat proyek, pendekatan, dan teknologi yang saya gunakan.", toast: "Ringkasan proyek tersedia di sini.",
@@ -55,7 +53,7 @@ const COPY = {
   },
   en: {
     menu: "Open menu", closeMenu: "Close menu", main: "Main navigation", localTime: "Local time", status: "Portfolio",
-    sections: [{ id: "work", label: "Work", note: "Selected projects" }, { id: "process", label: "Process", note: "How I approach work" }, { id: "build", label: "Focus", note: "Software and data" }],
+    sections: [{ id: "experience", label: "Experience", note: "Internships in two fields" }],
     contact: "Contact me", open: "Student and intern", folio: "Portfolio · Indonesia", role: "connecting software engineering", role2: "and data science.",
     workLabel: "Selected projects", workTitle: "Learning by", workTitle2: "building solutions.", openCase: "Open case study", categoryPrompt: "Explore by discipline", tools: ["Software", "Data", "Machine Learning"],
     compose: "Explore projects, approaches, and technologies I use.", toast: "Project summaries are available here.",
@@ -73,7 +71,7 @@ const useIso = typeof window !== "undefined" ? React.useLayoutEffect : React.use
 /* Pure scroll choreography, lifted out and run by tests/point-bust-template.test.mjs.
    u is the scroll position in stage heights; the track is TRACK stage heights tall. */
 
-export const TRACK = 9
+export const TRACK = 2
 
 export function clamp01(x: number): number {
   return x < 0 ? 0 : x > 1 ? 1 : x
@@ -98,17 +96,15 @@ export type SceneState = {
 
 /** Everything the stage needs at scroll position u. */
 export function scene(u: number): SceneState {
-  const cards: number[] = []
-  for (let i = 0; i < 7; i++) cards.push(seg(u, 0.9 + i * 0.07, 1.38 + i * 0.07) * (1 - seg(u, 2.3 + i * 0.035, 2.8 + i * 0.035)))
   return {
-    heroOut: seg(u, 0.18, 0.7),
-    pull: seg(u, 0.45, 1.15) * (1 - seg(u, 2.5, 3.1)),
-    cards,
-    title: seg(u, 0.85, 1.25) * (1 - seg(u, 2.25, 2.6)),
-    dolly: seg(u, 2.65, 3.45),
-    memory: clamp01((u - 3.05) / (5.55 - 3.05)),
-    burst: clamp01((u - 5.3) / (6.25 - 5.3)),
-    build: clamp01((u - 5.95) / (7.7 - 5.95)),
+    heroOut: seg(u, 0.35, 1),
+    pull: 0,
+    cards: [0, 0, 0, 0, 0, 0, 0],
+    title: 0,
+    dolly: 0,
+    memory: 0,
+    burst: 0,
+    build: 0,
   }
 }
 
@@ -231,10 +227,9 @@ export default function PointBustTemplate({
   locale,
   email,
   points = 26000,
-  projects,
   categoryLinks,
+  heroAction,
   portrait,
-  afterStage,
   className,
   style,
 }: PointBustTemplateProps) {
@@ -245,23 +240,17 @@ export default function PointBustTemplate({
   const clipRef = React.useRef(null as HTMLDivElement | null)
   const headRef = React.useRef(null as HTMLCanvasElement | null)
   const heroRef = React.useRef(null as HTMLDivElement | null)
-  const frameRef = React.useRef(null as HTMLDivElement | null)
-  const memRef = React.useRef(null as HTMLDivElement | null)
-  const buildRef = React.useRef(null as HTMLDivElement | null)
   const placeholderHeadRef = React.useRef(null as HTMLDivElement | null)
   const fallbackHeadlineRef = React.useRef(null as HTMLDivElement | null)
   const [clock, setClock] = React.useState("--:--:--")
   const copy = COPY[locale]
-  const projectItems = projects.slice(0, 3)
-  const typedPhrase = copy.compose
   const lenis = useLenis()
-  const [typed, setTyped] = React.useState(0)
   const [portraitFailed, setPortraitFailed] = React.useState(false)
+  const [webglFailed, setWebglFailed] = React.useState(false)
   const [menu, setMenu] = React.useState(false)
   const menuRef = React.useRef(null as HTMLDivElement | null)
   const menuBtnRef = React.useRef(null as HTMLButtonElement | null)
   const menuId = "pb-menu"
-  const typingRef = React.useRef({ on: false, timer: 0 })
   const mailto = "mailto:" + email
 
   React.useEffect(() => {
@@ -277,23 +266,6 @@ export default function PointBustTemplate({
     return () => window.clearInterval(id)
   }, [locale])
 
-  const startTyping = React.useCallback((on: boolean) => {
-    const t = typingRef.current
-    if (t.on === on) return
-    t.on = on
-    window.clearInterval(t.timer)
-    if (!on) {
-      setTyped(0)
-      return
-    }
-    let n = 0
-    t.timer = window.setInterval(() => {
-      n++
-      setTyped(n)
-      if (n >= typedPhrase.length) window.clearInterval(t.timer)
-    }, 38)
-  }, [typedPhrase.length])
-
   useIso(() => {
     const root = rootRef.current!
     const track = trackRef.current!
@@ -302,9 +274,6 @@ export default function PointBustTemplate({
     const clip = clipRef.current!
     const hcan = headRef.current!
     const hero = heroRef.current!
-    const frame = frameRef.current!
-    const mem = memRef.current!
-    const build = buildRef.current!
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
     let W = 1
@@ -319,6 +288,7 @@ export default function PointBustTemplate({
       renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "high-performance" })
     } catch {
       renderer = null
+      setWebglFailed(true)
     }
     const scene3 = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 60)
@@ -460,10 +430,6 @@ export default function PointBustTemplate({
       out.makeTranslation(p.x, p.y + pivot, 0).multiply(tmp.r).multiply(tmp.m.makeTranslation(0, -pivot, 0))
     }
     const mix = (a: HeadPose, b: HeadPose, t: number): HeadPose => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, yaw: a.yaw + (b.yaw - a.yaw) * t, far: a.far + (b.far - a.far) * t })
-    const cards = Array.from(frame.querySelectorAll<HTMLElement>("[data-card]"))
-    const titleEl = frame.querySelector<HTMLElement>(".pb-ftitle")
-    const memInner = mem.firstElementChild as HTMLElement
-    const buildInner = build.firstElementChild as HTMLElement
 
     const drawHeadline = (fade: number, hx: number, hy: number, hr: number, intro: number) => {
       hg.setTransform(1, 0, 0, 1, 0, 0)
@@ -512,23 +478,6 @@ export default function PointBustTemplate({
       root.dataset.headline = Math.round(inkL) + "," + Math.round(inkR)
     }
 
-    const frameRect = (pull: number) => {
-      let fw: number
-      let fh: number
-      let fy: number
-      if (sz === "s") {
-        fw = W - 32
-        fh = H * 0.4
-        fy = H * 0.27
-      } else {
-        fw = Math.min(W * (sz === "m" ? 0.6 : 0.56), 1060)
-        fh = H * 0.58
-        fy = H * 0.235
-      }
-      const fx = (W - fw) / 2
-      return { x: fx * pull, y: fy * pull, w: W + (fw - W) * pull, h: H + (fh - H) * pull, r: 26 * k * pull }
-    }
-
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop)
       if (!visible) return
@@ -549,41 +498,13 @@ export default function PointBustTemplate({
       }
       const P = poses(sz)
 
-      // frame + background
-      const fr = frameRect(s.pull)
-      root.style.setProperty("--pb-pull", s.pull.toFixed(3))
-      clip.style.clipPath = "inset(" + fr.y.toFixed(1) + "px " + (W - fr.x - fr.w).toFixed(1) + "px " + (H - fr.y - fr.h).toFixed(1) + "px " + fr.x.toFixed(1) + "px round " + fr.r.toFixed(1) + "px)"
-      frame.style.transform = "translate(" + fr.x.toFixed(1) + "px," + fr.y.toFixed(1) + "px)"
-      frame.style.width = fr.w.toFixed(1) + "px"
-      frame.style.height = fr.h.toFixed(1) + "px"
-      frame.style.visibility = s.pull > 0.02 ? "visible" : "hidden"
-      cards.forEach((c, i) => {
-        const v = s.cards[i]
-        const o = 1 - v
-        c.style.opacity = Math.min(1, v * 1.6).toFixed(3)
-        c.style.filter = o > 0.002 ? "blur(" + (16 * o).toFixed(2) + "px)" : "none"
-        const dx = Number(c.dataset.dx || 0) * o * 220 * k
-        const dy = Number(c.dataset.dy || 0) * o * 160 * k
-        c.style.translate = dx.toFixed(1) + "px " + dy.toFixed(1) + "px"
-        c.style.scale = (1 + 0.9 * o * o).toFixed(3)
-        c.style.visibility = v > 0.003 ? "visible" : "hidden"
-      })
-      if (titleEl) {
-        titleEl.style.opacity = s.title.toFixed(3)
-        titleEl.style.translate = "0 " + ((1 - s.title) * 14).toFixed(1) + "px"
-      }
-      startTyping(s.cards[5] > 0.9)
+      const fr = { x: 0, y: 0, w: W, h: H }
+      clip.style.clipPath = "none"
 
       // hero copy
       hero.style.opacity = (1 - s.heroOut).toFixed(3)
       hero.style.filter = s.heroOut > 0.002 ? "blur(" + (10 * s.heroOut).toFixed(2) + "px)" : "none"
       hero.style.visibility = s.heroOut < 0.995 ? "visible" : "hidden"
-
-      // panes
-      memInner.style.transform = "translateY(" + paneY(s.memory, mem.clientHeight, memInner.offsetHeight, false).toFixed(1) + "px)"
-      buildInner.style.transform = "translateY(" + paneY(s.build, build.clientHeight, buildInner.offsetHeight, true).toFixed(1) + "px)"
-      mem.style.visibility = s.memory > 0 && s.memory < 1 ? "visible" : "hidden"
-      build.style.visibility = s.build > 0 ? "visible" : "hidden"
 
       // pointer + head
       const time = now / 1000
@@ -644,7 +565,7 @@ export default function PointBustTemplate({
       }
       root.dataset.u = uS.toFixed(3)
       root.dataset.pitch = (uniforms.uSize.value / z / 0.74).toFixed(2)
-      const sec = uS < 1.2 ? "" : uS < 3.1 ? "work" : uS < 5.9 ? "process" : "build"
+      const sec = uS < 1 ? "" : "experience"
       if (root.dataset.sec !== sec) {
         root.dataset.sec = sec
         root.querySelectorAll<HTMLElement>("a[data-sec]").forEach((a) => {
@@ -673,14 +594,12 @@ export default function PointBustTemplate({
       io.disconnect()
       stage.removeEventListener("pointermove", onMove)
       stage.removeEventListener("pointerleave", onLeave)
-      window.clearInterval(typingRef.current.timer)
       window.clearTimeout(readyTimer)
-      typingRef.current.on = false
       geometry.dispose()
       material.dispose()
       renderer?.dispose()
     }
-  }, [headline, points, portrait, startTyping])
+  }, [headline, points, portrait])
 
   React.useEffect(() => {
     // closed, the menu is out of the tab order and the accessibility tree (React 18 has no inert prop)
@@ -734,8 +653,8 @@ export default function PointBustTemplate({
           <div ref={clipRef} className="pb-clip">
             <div className="pb-ink" />
             <canvas ref={headRef} className="pb-headline" aria-hidden="true" />
-            {(!portrait || portraitFailed) && <div ref={placeholderHeadRef} className="pb-placeholder-head" aria-hidden="true"><span /></div>}
-            {(!portrait || portraitFailed) && <div ref={fallbackHeadlineRef} className="pb-fallback-headline" aria-hidden="true">{headline.split("\n").map((line) => <span key={line}>{line}</span>)}</div>}
+            {(!portrait || portraitFailed || webglFailed) && <div ref={placeholderHeadRef} className="pb-placeholder-head" aria-hidden="true"><span /></div>}
+            {(!portrait || portraitFailed || webglFailed) && <div ref={fallbackHeadlineRef} className="pb-fallback-headline" aria-hidden="true">{headline.split("\n").map((line) => <span key={line}>{line}</span>)}</div>}
             <canvas ref={glRef} className="pb-gl" aria-hidden="true" />
           </div>
 
@@ -754,7 +673,7 @@ export default function PointBustTemplate({
               </span>
               <span className="pb-sep pb-wide" />
               {copy.sections.map((x) => (
-                <a key={x.id} className="pb-link pb-wide" data-sec={x.id} href={"#" + x.id} onClick={goto(ANCHORS[x.id])}>{x.label}</a>
+                <a key={x.id} className="pb-link pb-wide" data-sec={x.id} href={"#" + x.id}>{x.label}</a>
               ))}
               {categoryLinks.map((link) => <a key={link.href} className="pb-link pb-wide" href={link.href}>{link.label}</a>)}
               <span className="pb-link pb-wide pb-language" aria-label={copy.language}>
@@ -768,7 +687,7 @@ export default function PointBustTemplate({
               <ol>
                 {copy.sections.map((x, i) => (
                   <li key={x.id} style={{ transitionDelay: menu ? 60 + i * 45 + "ms" : "0ms" }}>
-                    <a data-sec={x.id} href={"#" + x.id} onClick={(e) => { setMenu(false); goto(ANCHORS[x.id])(e) }}>
+                    <a data-sec={x.id} href={"#" + x.id} onClick={() => setMenu(false)}>
                       <small>{"0" + (i + 1)}</small>
                       {x.label}
                       <span>{x.note}</span>
@@ -804,100 +723,11 @@ export default function PointBustTemplate({
               <br />
               <span>{copy.role2}</span>
             </p>
+            <a className="pb-hero-action" href={heroAction.href}>{heroAction.label} <span aria-hidden="true">↓</span></a>
           </div>
 
-          <div ref={frameRef} className="pb-frame" id="work">
-            <div className="pb-ftitle">
-              <span className="pb-chip"><i />{copy.workLabel}</span>
-              <h2>
-                {copy.workTitle}
-                <br />
-                <span>{copy.workTitle2}</span>
-              </h2>
-            </div>
-            <a href={projects[0].href} aria-label={`${copy.openCase}: ${projects[0].title}`} className="pb-card pb-photo pb-c1" data-card data-dx="-1.2" data-dy="-0.6">
-              {projects[0].image ? <NextImage src={projects[0].image} alt="" width={360} height={300} sizes="180px" className="pb-card-image" /> : <span className="pb-project-placeholder" aria-hidden="true" />}
-              <span className="pb-project-caption"><span>{projects[0].title}</span><span>{projects[0].category}</span></span>
-            </a>
-            <a href={projects[1].href} aria-label={`${copy.openCase}: ${projects[1].title}`} className="pb-card pb-photo pb-c2" data-card data-dx="-1" data-dy="0.7">
-              {projects[1].image ? <NextImage src={projects[1].image} alt="" width={300} height={250} sizes="180px" className="pb-card-image" /> : <span className="pb-project-placeholder" aria-hidden="true" />}
-              <span className="pb-project-caption"><span>{projects[1].title}</span><span>{projects[1].category}</span></span>
-            </a>
-            <a className="pb-card pb-add pb-c3" data-card data-dx="-1.5" data-dy="0.2" href={categoryLinks[0].href}>
-              {categoryLinks[0].label} <b aria-hidden="true">↗</b>
-            </a>
-            <div className="pb-card pb-tools pb-c4" data-card data-dx="1" data-dy="-0.9">
-              {copy.tools.map((tool) => <span key={tool}>{tool}</span>)}
-            </div>
-            <div className="pb-card pb-focus pb-c5" data-card data-dx="1.4" data-dy="-0.2">
-              <div className="pb-ch"><span>{copy.categoryPrompt}</span></div>
-              <div className="pb-bars" aria-hidden="true">
-                {[38, 68, 48, 82, 56, 72, 90].map((v, i) => <i key={i} className={i === 6 ? "pb-now" : ""} style={{ height: v + "%" }} />)}
-              </div>
-              <div className="pb-axis"><span>{categoryLinks[0].label}</span><span>{categoryLinks[1].label}</span></div>
-            </div>
-            <div className="pb-card pb-compose pb-c6" data-card data-dx="0" data-dy="1.2">
-              <span>{typedPhrase.slice(0, typed)}</span>
-              <i className="pb-caret" aria-hidden="true" />
-            </div>
-            <div className="pb-card pb-toast pb-c7" data-card data-dx="1.2" data-dy="0.8">
-              <b aria-hidden="true">
-                <svg viewBox="0 0 12 12" width="10" height="10"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </b>
-              {copy.toast}
-            </div>
-          </div>
-
-          <div ref={memRef} className="pb-pane pb-right" id="process">
-            <div className="pb-flow">
-              <div className="pb-pills"><span className="pb-chip"><i />{copy.processLabel}</span><span className="pb-meta">{copy.sections[1].label}</span></div>
-              <h2 className="pb-h2">
-                {copy.processTitle}
-                <br />
-                <span>{copy.processTitle2}</span>
-              </h2>
-              <p className="pb-p">{copy.processText}</p>
-              <div className="pb-tags">
-                {copy.processTags.map((t) => <span key={t}>{t}</span>)}
-              </div>
-              <div className="pb-box">
-                <div className="pb-ch"><span>{copy.approach}</span></div>
-                <p className="pb-p">{copy.approachText}</p>
-                <div className="pb-tags">{copy.skills.slice(0, 3).map((skill) => <span key={skill}>{skill}</span>)}</div>
-              </div>
-              <div className="pb-box">
-                <div className="pb-ch"><span>{copy.categoryPrompt}</span></div>
-                <div className="pb-keys">{categoryLinks.map((link) => <a key={link.href} href={link.href}>{link.label} <b aria-hidden="true">↗</b></a>)}</div>
-              </div>
-            </div>
-          </div>
-
-          <div ref={buildRef} className="pb-pane pb-left" id="build">
-            <div className="pb-flow">
-              <div className="pb-pills"><span className="pb-chip"><i className="pb-live" />{copy.buildLabel}</span><span className="pb-meta">{copy.sections[2].label}</span></div>
-              <h2 className="pb-h2">
-                {copy.buildTitle}
-                <br />
-                <span>{copy.buildTitle2}</span>
-              </h2>
-              <p className="pb-p">{copy.buildText}</p>
-              <div className="pb-keys">
-                {copy.skills.map((skill) => <span key={skill}>{skill}</span>)}
-              </div>
-              <div className="pb-box">
-                <div className="pb-ch"><span>{copy.education}</span></div>
-                <p className="pb-p">{copy.educationText}</p>
-              </div>
-              {projectItems[2] && <a className="pb-box pb-third-project" href={projectItems[2].href}>
-                <div className="pb-ch"><span>{copy.openCase}</span><b aria-hidden="true">↗</b></div>
-                <strong>{projectItems[2].title}</strong>
-                <span className="pb-foot">{projectItems[2].category}</span>
-              </a>}
-            </div>
-          </div>
         </div>
       </div>
-      {afterStage}
       <footer className="pb-footer">
         <div className="pb-fmain">
           <div className="pb-fcall">
@@ -912,7 +742,7 @@ export default function PointBustTemplate({
           <nav className="pb-fcols" aria-label={copy.footerSections}>
             <div>
               <h3>{copy.footerSections}</h3>
-              {copy.sections.map((x) => <a key={x.id} href={"#" + x.id} onClick={goto(ANCHORS[x.id])}>{x.label}</a>)}
+              {copy.sections.map((x) => <a key={x.id} href={"#" + x.id}>{x.label}</a>)}
               {categoryLinks.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
             </div>
             <div>
@@ -1001,6 +831,7 @@ const CSS =
   ".pb-chip{display:inline-flex;align-items:center;gap:8px;height:calc(28px * var(--pb-k));padding:0 calc(11px * var(--pb-k));border-radius:calc(8px * var(--pb-k));background:rgba(255,255,255,.08);border:1px solid var(--pb-line);font-size:calc(12px * var(--pb-k));color:#e6e5eb;white-space:nowrap}" +
   ".pb-meta{font-size:calc(12px * var(--pb-k));color:var(--pb-mute);white-space:nowrap}" +
   ".pb-tag{font-size:calc(22px * var(--pb-k));line-height:1.22;letter-spacing:-.01em;color:#f3f2f6}" +
+  ".pb-hero-action{display:inline-flex;gap:12px;align-items:center;margin-top:20px;color:var(--pb-lime);font-size:14px;font-weight:600;text-decoration:none}.pb-hero-action:focus-visible{outline:2px solid var(--pb-lime);outline-offset:5px}" +
   ".pb-tag span,.pb-h2 span,.pb-ftitle h2 span{color:var(--pb-mute)}" +
   ".pb-root[data-size=s] .pb-hero{left:16px;right:auto;bottom:22px;width:min(calc(100% - 32px),420px)}" +
   ".pb-root[data-size=s] .pb-tag{font-size:20px}" +
