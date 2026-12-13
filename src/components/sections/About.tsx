@@ -27,7 +27,7 @@ export default function About({ copy }: { copy: Dictionary["about"] }) {
           <p className="mt-5 text-base leading-8 text-[#73766e]">{copy.achievement}</p>
           <div className="mt-10 grid max-w-lg grid-cols-2 border-y border-[#e4e2da]">
             <div className="py-6 pr-5">
-              <h3 className="text-4xl font-semibold tracking-tight">3.72</h3>
+              <h3 className="text-4xl font-semibold tracking-tight">3.84</h3>
               <p className="mt-2 text-[10px] font-semibold uppercase tracking-[.15em] text-[#85877f]">{copy.gpaLabel}</p>
             </div>
             <div className="border-l border-[#e4e2da] py-6 pl-5">

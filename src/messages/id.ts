@@ -43,6 +43,16 @@ export const id = {
       { title: "Iterasi", description: "Gunakan temuan untuk menyempurnakan solusi dan mendokumentasikan keputusan." },
     ],
     processDistinction: "Dalam software, saya memeriksa kegunaan dan perilaku fitur. Dalam data, saya memeriksa kualitas data, metode, serta interpretasi hasil.",
+    aboutEyebrow: "Tentang saya",
+    aboutTitle: "Belajar, membangun, dan terus bertumbuh.",
+    aboutIntro: "Saya menempuh D4 Teknologi Rekayasa Perangkat Lunak di Politeknik Negeri Banyuwangi. Pengalaman magang di software dan data membantu saya melihat satu masalah dari dua sisi.",
+    aboutDirection: "Saya ingin membangun solusi yang berguna bagi masyarakat dan menjelaskan keputusan teknisnya dengan jelas.",
+    aboutTrainingLabel: "Pembelajaran terapan",
+    aboutTraining: "Coding Camp powered by DBS Foundation · Data Scientist Track. Saya menerapkan analisis data dan machine learning dalam proyek tim Fluensy.",
+    aboutToolsLabel: "Teknologi dalam proyek",
+    aboutTools: ["Next.js · TypeScript", "Python · SQL", "PostgreSQL · Metabase", "Flutter · Firebase"],
+    footerSections: "Jelajahi",
+    footerBackTop: "Kembali ke atas",
   },
   nav: {
     home: "Beranda",
@@ -66,7 +76,7 @@ export const id = {
   about: {
     title: "Tentang Saya",
     introduction:
-      "Saya adalah mahasiswa tingkat akhir Teknik Informatika (IPK 3.72/4.00) sekaligus Software Engineer Intern.",
+      "Saya adalah mahasiswa tingkat akhir D4 Teknologi Rekayasa Perangkat Lunak (IPK 3,84/4,00) dan Data Scientist Intern di SEAL.",
     focus:
       "Fokus saya terbagi menjadi dua pilar utama: membangun aplikasi berskala produksi menggunakan Next.js, TypeScript, dan Flutter, serta menganalisis dan mengolah data melalui Python dan algoritma Machine Learning. Saya percaya bahwa arsitektur kode yang baik sama pentingnya dengan algoritma yang cerdas.",
     achievement:
@@ -113,7 +123,7 @@ export const id = {
         school: "Politeknik Negeri Banyuwangi",
         degree: "D4 Teknologi Rekayasa Perangkat Lunak",
         period: "2023 - Sekarang",
-        description: "Berfokus pada Software Engineering dengan IPK 3.72/4.00.",
+        description: "Berfokus pada Software Engineering dengan IPK 3,84/4,00.",
       },
       {
         school: "SMAN 1 Ngronggot",
@@ -155,7 +165,7 @@ export const id = {
     introduction:
       "Punya ide menarik atau ingin berkolaborasi? Saya terbuka untuk berdiskusi tentang pengembangan software atau machine learning.",
     emailLabel: "Email",
-    email: "nafisfakhru@email.com",
+    email: "nafisfakhru@gmail.com",
     locationLabel: "Lokasi",
     location: "Jawa Timur, Indonesia",
     nameLabel: "Nama Anda",

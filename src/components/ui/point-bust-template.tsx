@@ -3,7 +3,6 @@
 import * as React from "react"
 import * as THREE from "three"
 import type { Locale } from "@/lib/i18n/config"
-import { useLenis } from "lenis/react"
 
 /* Adapted Point Bust template — an immersive portfolio stage with portrait-derived points.
    The supplied transparent portrait turns toward the pointer, and its points ripple. A giant
@@ -41,7 +40,7 @@ export type PointBustTemplateProps = {
 const COPY = {
   id: {
     menu: "Buka menu", closeMenu: "Tutup menu", main: "Navigasi utama", localTime: "Waktu lokal", status: "Portfolio",
-    sections: [{ id: "experience", label: "Pengalaman", note: "Magang di dua bidang" }],
+    sections: [{ id: "experience", label: "Pengalaman", note: "Magang di dua bidang" }, { id: "projects", label: "Proyek", note: "Studi kasus pilihan" }, { id: "process", label: "Proses", note: "Cara saya bekerja" }, { id: "about", label: "Tentang", note: "Latar dan arah karier" }, { id: "contact", label: "Kontak", note: "Mari terhubung" }],
     contact: "Hubungi saya", open: "Mahasiswa dan intern", folio: "Portfolio · Indonesia", role: "menghubungkan software engineering", role2: "dan data science.",
     workLabel: "Proyek pilihan", workTitle: "Belajar lewat", workTitle2: "membangun solusi.", openCase: "Buka studi kasus", categoryPrompt: "Jelajahi berdasarkan bidang", tools: ["Software", "Data", "Machine Learning"],
     compose: "Lihat proyek, pendekatan, dan teknologi yang saya gunakan.", toast: "Ringkasan proyek tersedia di sini.",
@@ -53,7 +52,7 @@ const COPY = {
   },
   en: {
     menu: "Open menu", closeMenu: "Close menu", main: "Main navigation", localTime: "Local time", status: "Portfolio",
-    sections: [{ id: "experience", label: "Experience", note: "Internships in two fields" }],
+    sections: [{ id: "experience", label: "Experience", note: "Internships in two fields" }, { id: "projects", label: "Projects", note: "Selected case studies" }, { id: "process", label: "Process", note: "How I work" }, { id: "about", label: "About", note: "Background and direction" }, { id: "contact", label: "Contact", note: "Get in touch" }],
     contact: "Contact me", open: "Student and intern", folio: "Portfolio · Indonesia", role: "connecting software engineering", role2: "and data science.",
     workLabel: "Selected projects", workTitle: "Learning by", workTitle2: "building solutions.", openCase: "Open case study", categoryPrompt: "Explore by discipline", tools: ["Software", "Data", "Machine Learning"],
     compose: "Explore projects, approaches, and technologies I use.", toast: "Project summaries are available here.",
@@ -109,7 +108,6 @@ export function scene(u: number): SceneState {
 }
 
 /** Where a nav link sends the scroll, in stage heights. */
-export const ANCHORS = { work: 1.95, process: 4.1, build: 7.8 } as const
 
 /** A 4x4 ordered-dither threshold in [0, 1). */
 export function bayer(x: number, y: number): number {
@@ -244,7 +242,6 @@ export default function PointBustTemplate({
   const fallbackHeadlineRef = React.useRef(null as HTMLDivElement | null)
   const [clock, setClock] = React.useState("--:--:--")
   const copy = COPY[locale]
-  const lenis = useLenis()
   const [portraitFailed, setPortraitFailed] = React.useState(false)
   const [webglFailed, setWebglFailed] = React.useState(false)
   const [menu, setMenu] = React.useState(false)
@@ -626,26 +623,8 @@ export default function PointBustTemplate({
     }
   }, [menu])
 
-  const goto = (u: number) => (e: React.MouseEvent) => {
-    e.preventDefault()
-    const t = trackRef.current
-    if (!t) return
-    const top = t.getBoundingClientRect().top + window.scrollY
-    const destination = top + (u * t.clientHeight) / TRACK
-    if (lenis) {
-      lenis.scrollTo(destination, {
-        duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1.1,
-      })
-    } else {
-      window.scrollTo({
-        top: destination,
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      })
-    }
-  }
-
   return (
-    <div ref={rootRef} className={"pb-root" + (className ? " " + className : "")} style={style}>
+    <div id="top" ref={rootRef} className={"pb-root" + (className ? " " + className : "")} style={style}>
       <style>{CSS}</style>
       <div ref={trackRef} className="pb-track" style={{ height: "calc(" + TRACK + " * " + height + ")" }}>
         <div ref={stageRef} className="pb-stage" style={{ height }}>
@@ -672,7 +651,7 @@ export default function PointBustTemplate({
                 {copy.status}
               </span>
               <span className="pb-sep pb-wide" />
-              {copy.sections.map((x) => (
+              {copy.sections.slice(0, 3).map((x) => (
                 <a key={x.id} className="pb-link pb-wide" data-sec={x.id} href={"#" + x.id}>{x.label}</a>
               ))}
               {categoryLinks.map((link) => <a key={link.href} className="pb-link pb-wide" href={link.href}>{link.label}</a>)}
@@ -728,35 +707,6 @@ export default function PointBustTemplate({
 
         </div>
       </div>
-      <footer className="pb-footer">
-        <div className="pb-fmain">
-          <div className="pb-fcall">
-            <span className="pb-chip"><i />{copy.contactTag}</span>
-            <h2 className="pb-h2">
-              {copy.contactTitle}
-              <br />
-              <span>{copy.contactTitle2}</span>
-            </h2>
-            <a className="pb-cta pb-fcta" href="#contact">{copy.contactCTA} <b aria-hidden="true">→</b></a>
-          </div>
-          <nav className="pb-fcols" aria-label={copy.footerSections}>
-            <div>
-              <h3>{copy.footerSections}</h3>
-              {copy.sections.map((x) => <a key={x.id} href={"#" + x.id}>{x.label}</a>)}
-              {categoryLinks.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
-            </div>
-            <div>
-              <h3>{copy.footerContact}</h3>
-              <a href={mailto}>{email}</a>
-              <span>{clock} · UTC+7</span>
-            </div>
-          </nav>
-        </div>
-        <div className="pb-fbar">
-          <span>© {new Date().getFullYear()} {name}</span>
-          <a href="#top" onClick={goto(0)}>{copy.backTop} <b aria-hidden="true">↑</b></a>
-        </div>
-      </footer>
     </div>
   )
 }

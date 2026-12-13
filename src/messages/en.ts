@@ -45,6 +45,16 @@ export const en = {
       { title: "Iterate", description: "Use findings to improve the solution and document decisions." },
     ],
     processDistinction: "In software, I check usability and feature behavior. In data, I check data quality, methods, and the interpretation of results.",
+    aboutEyebrow: "About me",
+    aboutTitle: "Learning, building, and growing.",
+    aboutIntro: "I study for an applied bachelor's degree in Software Engineering Technology at Politeknik Negeri Banyuwangi. Internships in software and data have taught me to approach one problem from two directions.",
+    aboutDirection: "I want to build useful solutions for communities and explain technical decisions clearly.",
+    aboutTrainingLabel: "Applied learning",
+    aboutTraining: "Coding Camp powered by DBS Foundation · Data Scientist Track. I applied data analysis and machine learning in the Fluensy team project.",
+    aboutToolsLabel: "Technologies used in projects",
+    aboutTools: ["Next.js · TypeScript", "Python · SQL", "PostgreSQL · Metabase", "Flutter · Firebase"],
+    footerSections: "Explore",
+    footerBackTop: "Back to top",
   },
   nav: {
     home: "Home",
@@ -68,7 +78,7 @@ export const en = {
   about: {
     title: "About Me",
     introduction:
-      "I am a final-year Informatics Engineering student (GPA: 3.72/4.00) and a Software Engineer Intern.",
+      "I am a final-year Software Engineering Technology student (GPA: 3.84/4.00) and a Data Scientist Intern at SEAL.",
     focus:
       "My focus has two main pillars: building production-scale applications with Next.js, TypeScript, and Flutter, and analyzing and processing data with Python and machine learning algorithms. I believe good code architecture matters as much as a smart algorithm.",
     achievement:
@@ -115,7 +125,7 @@ export const en = {
         school: "Politeknik Negeri Banyuwangi",
         degree: "Applied Bachelor's in Software Engineering Technology",
         period: "2023 - Present",
-        description: "Focused on Software Engineering, with a current GPA of 3.72/4.00.",
+        description: "Focused on Software Engineering, with a current GPA of 3.84/4.00.",
       },
       {
         school: "SMAN 1 Ngronggot",
@@ -157,7 +167,7 @@ export const en = {
     introduction:
       "Have an interesting idea or want to collaborate? I am open to discussing software development or machine learning.",
     emailLabel: "Email",
-    email: "nafisfakhru@email.com",
+    email: "nafisfakhru@gmail.com",
     locationLabel: "Location",
     location: "East Java, Indonesia",
     nameLabel: "Your Name",
