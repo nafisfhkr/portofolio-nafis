@@ -12,6 +12,7 @@ export default function LenisProvider({
       options={{
         anchors: true,
         smoothWheel: true,
+        lerp: 0.08,
         syncTouch: false,
       }}
     >

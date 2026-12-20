@@ -2,19 +2,24 @@
 
 import * as React from "react"
 import * as THREE from "three"
+import NextImage from "next/image"
 import type { Locale } from "@/lib/i18n/config"
+import type { Dictionary } from "@/messages/id"
 
 /* Adapted Point Bust template — an immersive portfolio stage with portrait-derived points.
    The supplied transparent portrait turns toward the pointer, and its points ripple. A giant
    pixel headline sits behind the bust and dithers away where the head crosses it.
    Scrolling drives one sticky stage:
      1. the headline blurs out and the screen pulls back into a dark frame on a pale page, while
-        seven glass cards fly in from the camera (a brief composer types itself);
+        the original floating glass project cards fly in around the frame and a brief composer
+        types itself;
      2. the cards fly back past the camera, the frame opens up again and the camera dollies into
-        an extreme close-up of the face on the left, with the Process section beside it;
-     3. the head bursts into dust and re-forms on the right, beside the Build section.
-   Scrolling back scrubs everything in reverse. The point cloud is derived from the supplied
-   transparent portrait; only its alpha silhouette and image luminance are used. */
+        an extreme close-up of the face on the left, with the Software Engineer experience beside it;
+     3. the head bursts into dust and re-forms on the right, with the Data Science experience
+        beside it; then the remaining home sections follow.
+   Scrolling back scrubs everything in reverse, and reduced motion gets a static experience
+   list straight after the hero. The point cloud is derived from the supplied transparent
+   portrait; only its alpha silhouette and image luminance are used. */
 
 export type PointBustCard = { title: string; category: string; image?: string; href: string }
 export type PointBustCategoryLink = { label: string; href: string }
@@ -30,7 +35,9 @@ export type PointBustTemplateProps = {
   email?: string
   /** Point density in the portrait scene. */
   points?: number
+  projects: [PointBustCard, PointBustCard, ...PointBustCard[]]
   categoryLinks: [PointBustCategoryLink, PointBustCategoryLink]
+  experience: Dictionary["home"]
   heroAction: { label: string; href: string }
   portrait?: string
   className?: string
@@ -43,6 +50,8 @@ const COPY = {
     sections: [{ id: "experience", label: "Pengalaman", note: "Magang di dua bidang" }, { id: "projects", label: "Proyek", note: "Studi kasus pilihan" }, { id: "process", label: "Proses", note: "Cara saya bekerja" }, { id: "about", label: "Tentang", note: "Latar dan arah karier" }, { id: "contact", label: "Kontak", note: "Mari terhubung" }],
     contact: "Hubungi saya", open: "Mahasiswa dan intern", folio: "Portfolio · Indonesia", role: "menghubungkan software engineering", role2: "dan data science.",
     workLabel: "Proyek pilihan", workTitle: "Belajar lewat", workTitle2: "membangun solusi.", openCase: "Buka studi kasus", categoryPrompt: "Jelajahi berdasarkan bidang", tools: ["Software", "Data", "Machine Learning"],
+    overviewLabel: "Overview · Dua bidang", overviewTitle: "Dua bidang, satu cara berpikir.", overviewText: "Dari membangun aplikasi hingga mengolah data — saya belajar lewat masalah nyata.",
+    overviewFocus: [{ title: "Software Engineering", note: "Aplikasi web & mobile, integrasi API, kolaborasi Agile." }, { title: "Data Science", note: "Analisis data, machine learning, dan pipeline data." }],
     compose: "Lihat proyek, pendekatan, dan teknologi yang saya gunakan.", toast: "Ringkasan proyek tersedia di sini.",
     processLabel: "Cara bekerja", processTitle: "Mulai dari masalah.", processTitle2: "Lalu uji pendekatannya.", processText: "Saya menggabungkan rekayasa software dengan analisis data untuk membangun dan menjelaskan solusi yang bisa digunakan.",
     processTags: ["Memahami masalah", "Eksplorasi", "Membangun", "Evaluasi"], approach: "Pendekatan saya", approachText: "Saya belajar dan bekerja melalui proyek nyata, iterasi, serta evaluasi hasil.", explore: "Lihat kategori proyek",
@@ -55,6 +64,8 @@ const COPY = {
     sections: [{ id: "experience", label: "Experience", note: "Internships in two fields" }, { id: "projects", label: "Projects", note: "Selected case studies" }, { id: "process", label: "Process", note: "How I work" }, { id: "about", label: "About", note: "Background and direction" }, { id: "contact", label: "Contact", note: "Get in touch" }],
     contact: "Contact me", open: "Student and intern", folio: "Portfolio · Indonesia", role: "connecting software engineering", role2: "and data science.",
     workLabel: "Selected projects", workTitle: "Learning by", workTitle2: "building solutions.", openCase: "Open case study", categoryPrompt: "Explore by discipline", tools: ["Software", "Data", "Machine Learning"],
+    overviewLabel: "Overview · Two fields", overviewTitle: "Two fields, one way of thinking.", overviewText: "From building applications to making sense of data — I learn through real problems.",
+    overviewFocus: [{ title: "Software Engineering", note: "Web & mobile apps, API integration, Agile collaboration." }, { title: "Data Science", note: "Data analysis, machine learning, and data pipelines." }],
     compose: "Explore projects, approaches, and technologies I use.", toast: "Project summaries are available here.",
     processLabel: "How I work", processTitle: "Start with the problem.", processTitle2: "Then test the approach.", processText: "I combine software engineering with data analysis to build and explain useful solutions.",
     processTags: ["Understand", "Explore", "Build", "Evaluate"], approach: "My approach", approachText: "I learn and work through real projects, iteration, and evaluation.", explore: "Browse project collections",
@@ -70,7 +81,7 @@ const useIso = typeof window !== "undefined" ? React.useLayoutEffect : React.use
 /* Pure scroll choreography, lifted out and run by tests/point-bust-template.test.mjs.
    u is the scroll position in stage heights; the track is TRACK stage heights tall. */
 
-export const TRACK = 2
+export const TRACK = 6
 
 export function clamp01(x: number): number {
   return x < 0 ? 0 : x > 1 ? 1 : x
@@ -95,15 +106,17 @@ export type SceneState = {
 
 /** Everything the stage needs at scroll position u. */
 export function scene(u: number): SceneState {
+  const cards: number[] = []
+  for (let i = 0; i < 7; i++) cards.push(seg(u, 0.9 + i * 0.07, 1.38 + i * 0.07) * (1 - seg(u, 2.3 + i * 0.035, 2.8 + i * 0.035)))
   return {
-    heroOut: seg(u, 0.35, 1),
-    pull: 0,
-    cards: [0, 0, 0, 0, 0, 0, 0],
-    title: 0,
-    dolly: 0,
-    memory: 0,
-    burst: 0,
-    build: 0,
+    heroOut: seg(u, 0.18, 0.7),
+    pull: seg(u, 0.45, 1.15) * (1 - seg(u, 2.5, 3.1)),
+    cards,
+    title: seg(u, 0.85, 1.25) * (1 - seg(u, 2.25, 2.6)),
+    dolly: seg(u, 2.65, 3.45),
+    memory: clamp01((u - 3.05) / (4 - 3.05)),
+    burst: seg(u, 3.85, 4.5),
+    build: clamp01((u - 4.2) / (5 - 4.2)),
   }
 }
 
@@ -225,7 +238,9 @@ export default function PointBustTemplate({
   locale,
   email,
   points = 26000,
+  projects,
   categoryLinks,
+  experience,
   heroAction,
   portrait,
   className,
@@ -238,10 +253,18 @@ export default function PointBustTemplate({
   const clipRef = React.useRef(null as HTMLDivElement | null)
   const headRef = React.useRef(null as HTMLCanvasElement | null)
   const heroRef = React.useRef(null as HTMLDivElement | null)
+  const frameRef = React.useRef(null as HTMLDivElement | null)
+  const memRef = React.useRef(null as HTMLDivElement | null)
+  const buildRef = React.useRef(null as HTMLDivElement | null)
   const placeholderHeadRef = React.useRef(null as HTMLDivElement | null)
   const fallbackHeadlineRef = React.useRef(null as HTMLDivElement | null)
   const [clock, setClock] = React.useState("--:--:--")
   const copy = COPY[locale]
+  const projectItems = projects.slice(0, 3)
+  const [softwareExperience, dataExperience] = experience.internships
+  const typedPhrase = copy.compose
+  const [typed, setTyped] = React.useState(0)
+  const typingRef = React.useRef({ on: false, timer: 0 })
   const [portraitFailed, setPortraitFailed] = React.useState(false)
   const [webglFailed, setWebglFailed] = React.useState(false)
   const [menu, setMenu] = React.useState(false)
@@ -263,6 +286,23 @@ export default function PointBustTemplate({
     return () => window.clearInterval(id)
   }, [locale])
 
+  const startTyping = React.useCallback((on: boolean) => {
+    const t = typingRef.current
+    if (t.on === on) return
+    t.on = on
+    window.clearInterval(t.timer)
+    if (!on) {
+      setTyped(0)
+      return
+    }
+    let n = 0
+    t.timer = window.setInterval(() => {
+      n++
+      setTyped(n)
+      if (n >= typedPhrase.length) window.clearInterval(t.timer)
+    }, 38)
+  }, [typedPhrase.length])
+
   useIso(() => {
     const root = rootRef.current!
     const track = trackRef.current!
@@ -271,6 +311,7 @@ export default function PointBustTemplate({
     const clip = clipRef.current!
     const hcan = headRef.current!
     const hero = heroRef.current!
+    const frame = frameRef.current!
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
     let W = 1
@@ -427,6 +468,12 @@ export default function PointBustTemplate({
       out.makeTranslation(p.x, p.y + pivot, 0).multiply(tmp.r).multiply(tmp.m.makeTranslation(0, -pivot, 0))
     }
     const mix = (a: HeadPose, b: HeadPose, t: number): HeadPose => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, yaw: a.yaw + (b.yaw - a.yaw) * t, far: a.far + (b.far - a.far) * t })
+    const cards = Array.from(frame.querySelectorAll<HTMLElement>("[data-card]"))
+    const titleEl = frame.querySelector<HTMLElement>(".pb-ftitle")
+    const mem = memRef.current
+    const build = buildRef.current
+    const memInner = mem?.firstElementChild as HTMLElement | null
+    const buildInner = build?.firstElementChild as HTMLElement | null
 
     const drawHeadline = (fade: number, hx: number, hy: number, hr: number, intro: number) => {
       hg.setTransform(1, 0, 0, 1, 0, 0)
@@ -475,6 +522,47 @@ export default function PointBustTemplate({
       root.dataset.headline = Math.round(inkL) + "," + Math.round(inkR)
     }
 
+    const frameRect = (pull: number) => {
+      let fw: number
+      let fh: number
+      let fy: number
+      if (sz === "s") {
+        fw = W - 32
+        fh = H * 0.4
+        fy = H * 0.27
+      } else {
+        fw = Math.min(W * (sz === "m" ? 0.6 : 0.56), 1060)
+        fh = H * 0.58
+        fy = H * 0.235
+      }
+      const fx = (W - fw) / 2
+      return { x: fx * pull, y: fy * pull, w: W + (fw - W) * pull, h: H + (fh - H) * pull, r: 26 * k * pull }
+    }
+
+    const BELOW_SECTIONS = ["projects", "process", "about", "contact"] as const
+    const syncActiveSection = (uValue: number) => {
+      let sec = uValue < 1 ? "" : "experience"
+      const thresholdY = window.innerHeight * 0.45
+      const thresholdX = window.innerWidth * 0.5
+      for (const id of BELOW_SECTIONS) {
+        const el = document.getElementById(id)
+        if (!el) continue
+        const rect = el.getBoundingClientRect()
+        if (rect.top <= thresholdY && rect.left <= thresholdX) {
+          sec = id
+        }
+      }
+      if (root.dataset.sec !== sec) {
+        root.dataset.sec = sec
+        root.querySelectorAll<HTMLElement>("a[data-sec]").forEach((a) => {
+          if (a.dataset.sec === sec) a.setAttribute("aria-current", "location")
+          else a.removeAttribute("aria-current")
+        })
+      }
+    }
+
+    const onScroll = () => syncActiveSection(uS)
+
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop)
       if (!visible) return
@@ -483,7 +571,7 @@ export default function PointBustTemplate({
       const tr = track.getBoundingClientRect()
       const u = Math.max(0, Math.min(TRACK - 1, -tr.top / H))
       uS = uS < 0 || reduce ? u : uS + (u - uS) * (1 - Math.exp(-dt * 7))
-      const s = scene(uS)
+      const s = reduce ? scene(0) : scene(uS)
 
       if (fallbackHeadlineRef.current) {
         fallbackHeadlineRef.current.style.opacity = (1 - s.heroOut).toFixed(3)
@@ -495,8 +583,48 @@ export default function PointBustTemplate({
       }
       const P = poses(sz)
 
-      const fr = { x: 0, y: 0, w: W, h: H }
-      clip.style.clipPath = "none"
+      // frame + background
+      const fr = reduce ? { x: 0, y: 0, w: W, h: H, r: 0 } : frameRect(s.pull)
+      root.style.setProperty("--pb-pull", s.pull.toFixed(3))
+      clip.style.clipPath = s.pull > 0.001
+        ? "inset(" + fr.y.toFixed(1) + "px " + (W - fr.x - fr.w).toFixed(1) + "px " + (H - fr.y - fr.h).toFixed(1) + "px " + fr.x.toFixed(1) + "px round " + fr.r.toFixed(1) + "px)"
+        : "none"
+      frame.style.transform = "translate(" + fr.x.toFixed(1) + "px," + fr.y.toFixed(1) + "px)"
+      frame.style.width = fr.w.toFixed(1) + "px"
+      frame.style.height = fr.h.toFixed(1) + "px"
+      frame.style.visibility = !reduce && s.pull > 0.02 ? "visible" : "hidden"
+      cards.forEach((c, i) => {
+        const v = s.cards[i]
+        const o = 1 - v
+        c.style.opacity = Math.min(1, v * 1.6).toFixed(3)
+        c.style.filter = o > 0.002 ? "blur(" + (16 * o).toFixed(2) + "px)" : "none"
+        const dx = Number(c.dataset.dx || 0) * o * 220 * k
+        const dy = Number(c.dataset.dy || 0) * o * 160 * k
+        c.style.translate = dx.toFixed(1) + "px " + dy.toFixed(1) + "px"
+        c.style.scale = (1 + 0.9 * o * o).toFixed(3)
+        c.style.visibility = v > 0.003 ? "visible" : "hidden"
+      })
+      if (titleEl) {
+        titleEl.style.opacity = s.title.toFixed(3)
+        titleEl.style.translate = "0 " + ((1 - s.title) * 14).toFixed(1) + "px"
+      }
+      startTyping(!reduce && s.cards[5] > 0.9)
+      const memOn = !reduce && s.memory > 0 && s.memory < 1
+      if (mem && memInner) {
+        mem.style.visibility = memOn ? "visible" : "hidden"
+        if (memOn) {
+          const y = paneY(s.memory, mem.clientHeight, memInner.offsetHeight, false)
+          memInner.style.transform = "translateY(" + y.toFixed(1) + "px)"
+        }
+      }
+      const buildOn = !reduce && s.build > 0
+      if (build && buildInner) {
+        build.style.visibility = buildOn ? "visible" : "hidden"
+        if (buildOn) {
+          const y = paneY(s.build, build.clientHeight, buildInner.offsetHeight, true)
+          buildInner.style.transform = "translateY(" + y.toFixed(1) + "px)"
+        }
+      }
 
       // hero copy
       hero.style.opacity = (1 - s.heroOut).toFixed(3)
@@ -562,14 +690,7 @@ export default function PointBustTemplate({
       }
       root.dataset.u = uS.toFixed(3)
       root.dataset.pitch = (uniforms.uSize.value / z / 0.74).toFixed(2)
-      const sec = uS < 1 ? "" : "experience"
-      if (root.dataset.sec !== sec) {
-        root.dataset.sec = sec
-        root.querySelectorAll<HTMLElement>("a[data-sec]").forEach((a) => {
-          if (a.dataset.sec === sec) a.setAttribute("aria-current", "location")
-          else a.removeAttribute("aria-current")
-        })
-      }
+      syncActiveSection(uS)
       tmp.v.set(0, 0.42, 0).applyMatrix4(s.burst > 0.5 ? uniforms.uB.value : uniforms.uA.value).project(camera)
       root.dataset.head = Math.round(fr.x + (tmp.v.x * 0.5 + 0.5) * vx) + "," + Math.round(fr.y + (-tmp.v.y * 0.5 + 0.5) * vy) + "," + Math.round(hr)
     }
@@ -582,6 +703,7 @@ export default function PointBustTemplate({
       last = performance.now()
     })
     io.observe(track)
+    window.addEventListener("scroll", onScroll, { passive: true })
     raf = requestAnimationFrame(loop)
 
     return () => {
@@ -589,14 +711,17 @@ export default function PointBustTemplate({
       cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()
+      window.removeEventListener("scroll", onScroll)
       stage.removeEventListener("pointermove", onMove)
       stage.removeEventListener("pointerleave", onLeave)
       window.clearTimeout(readyTimer)
+      window.clearInterval(typingRef.current.timer)
+      typingRef.current.on = false
       geometry.dispose()
       material.dispose()
       renderer?.dispose()
     }
-  }, [headline, points, portrait])
+  }, [headline, points, portrait, startTyping])
 
   React.useEffect(() => {
     // closed, the menu is out of the tab order and the accessibility tree (React 18 has no inert prop)
@@ -626,6 +751,70 @@ export default function PointBustTemplate({
   return (
     <div id="top" ref={rootRef} className={"pb-root" + (className ? " " + className : "")} style={style}>
       <style>{CSS}</style>
+      <header className="pb-nav">
+        <nav className="pb-pill" aria-label={copy.main}>
+          <button ref={menuBtnRef} type="button" className="pb-grid" aria-label={menu ? copy.closeMenu : copy.menu} aria-expanded={menu} aria-controls={menuId} onClick={() => setMenu((m) => !m)}>
+            <span className="pb-dots" aria-hidden="true">
+              {Array.from({ length: 9 }, (_, i) => <i key={i} />)}
+            </span>
+          </button>
+          <span className="pb-clock" aria-label={copy.localTime}>{clock}</span>
+          <span className="pb-sep pb-wide" />
+          {copy.sections.slice(0, 3).map((x) => (
+            x.id === "projects" ? (
+              <div key={x.id} className="pb-nav-drop pb-wide">
+                <a className="pb-link" data-sec={x.id} href={"#" + x.id}>
+                  {x.label}
+                  <span className="pb-chev" aria-hidden="true">▾</span>
+                </a>
+                <div className="pb-sub" role="group" aria-label={copy.categoryPrompt}>
+                  {categoryLinks.map((link) => (
+                    <a key={link.href} href={link.href}>
+                      <span>{link.label}</span>
+                      <b aria-hidden="true">↗</b>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <a key={x.id} className="pb-link pb-wide" data-sec={x.id} href={"#" + x.id}>{x.label}</a>
+            )
+          ))}
+          <span className="pb-sep pb-wide" />
+          <span className="pb-wide pb-language" aria-label={copy.language}>
+            <a href={locale === "id" ? undefined : "/id"} aria-current={locale === "id" ? "page" : undefined}>ID</a>
+            <a href={locale === "en" ? undefined : "/en"} aria-current={locale === "en" ? "page" : undefined}>EN</a>
+          </span>
+          <a className="pb-cta" href="#contact">{copy.contact}</a>
+        </nav>
+        <div id={menuId} ref={menuRef} className="pb-menu" role="dialog" aria-modal="false" aria-label={copy.menu} data-open={menu ? "" : undefined}>
+          <ol>
+            {copy.sections.map((x, i) => (
+              <li key={x.id} style={{ transitionDelay: menu ? 60 + i * 45 + "ms" : "0ms" }}>
+                <a data-sec={x.id} href={"#" + x.id} onClick={() => setMenu(false)}>
+                  <small>{"0" + (i + 1)}</small>
+                  {x.label}
+                  <span>{x.note}</span>
+                </a>
+              </li>
+            ))}
+            {categoryLinks.map((link, i) => (
+              <li key={link.href} style={{ transitionDelay: menu ? 60 + (copy.sections.length + i) * 45 + "ms" : "0ms" }}>
+                <a href={link.href} onClick={() => setMenu(false)}><small>{"0" + (copy.sections.length + i + 1)}</small>{link.label}<span>{copy.categoryPrompt}</span></a>
+              </li>
+            ))}
+          </ol>
+          <div className="pb-menu-foot" style={{ transitionDelay: menu ? "200ms" : "0ms" }}>
+            <a href={mailto}>{email}</a>
+            <span className="pb-menu-language" aria-label={copy.language}>
+              <a href={locale === "id" ? undefined : "/id"} aria-current={locale === "id" ? "page" : undefined}>ID</a>
+              <span aria-hidden="true">/</span>
+              <a href={locale === "en" ? undefined : "/en"} aria-current={locale === "en" ? "page" : undefined}>EN</a>
+              <span aria-hidden="true">·</span>{clock} · UTC+7
+            </span>
+          </div>
+        </div>
+      </header>
       <div ref={trackRef} className="pb-track" style={{ height: "calc(" + TRACK + " * " + height + ")" }}>
         <div ref={stageRef} className="pb-stage" style={{ height }}>
           <div className="pb-page" aria-hidden="true" />
@@ -636,60 +825,6 @@ export default function PointBustTemplate({
             {(!portrait || portraitFailed || webglFailed) && <div ref={fallbackHeadlineRef} className="pb-fallback-headline" aria-hidden="true">{headline.split("\n").map((line) => <span key={line}>{line}</span>)}</div>}
             <canvas ref={glRef} className="pb-gl" aria-hidden="true" />
           </div>
-
-          <header className="pb-nav">
-            <nav className="pb-pill" aria-label={copy.main}>
-              <button ref={menuBtnRef} type="button" className="pb-grid" aria-label={menu ? copy.closeMenu : copy.menu} aria-expanded={menu} aria-controls={menuId} onClick={() => setMenu((m) => !m)}>
-                <span className="pb-dots" aria-hidden="true">
-                  {Array.from({ length: 9 }, (_, i) => <i key={i} />)}
-                </span>
-              </button>
-              <span className="pb-clock" aria-label={copy.localTime}>{clock}</span>
-              <span className="pb-sep" />
-              <span className="pb-status">
-                <i />
-                {copy.status}
-              </span>
-              <span className="pb-sep pb-wide" />
-              {copy.sections.slice(0, 3).map((x) => (
-                <a key={x.id} className="pb-link pb-wide" data-sec={x.id} href={"#" + x.id}>{x.label}</a>
-              ))}
-              {categoryLinks.map((link) => <a key={link.href} className="pb-link pb-wide" href={link.href}>{link.label}</a>)}
-              <span className="pb-link pb-wide pb-language" aria-label={copy.language}>
-                <a href={locale === "id" ? undefined : "/id"} aria-current={locale === "id" ? "page" : undefined}>ID</a>
-                <span aria-hidden="true">/</span>
-                <a href={locale === "en" ? undefined : "/en"} aria-current={locale === "en" ? "page" : undefined}>EN</a>
-              </span>
-              <a className="pb-cta" href="#contact">{copy.contact}</a>
-            </nav>
-            <div id={menuId} ref={menuRef} className="pb-menu" role="dialog" aria-modal="false" aria-label={copy.menu} data-open={menu ? "" : undefined}>
-              <ol>
-                {copy.sections.map((x, i) => (
-                  <li key={x.id} style={{ transitionDelay: menu ? 60 + i * 45 + "ms" : "0ms" }}>
-                    <a data-sec={x.id} href={"#" + x.id} onClick={() => setMenu(false)}>
-                      <small>{"0" + (i + 1)}</small>
-                      {x.label}
-                      <span>{x.note}</span>
-                    </a>
-                  </li>
-                ))}
-                {categoryLinks.map((link, i) => (
-                  <li key={link.href} style={{ transitionDelay: menu ? 60 + (copy.sections.length + i) * 45 + "ms" : "0ms" }}>
-                    <a href={link.href} onClick={() => setMenu(false)}><small>{"0" + (copy.sections.length + i + 1)}</small>{link.label}<span>{copy.categoryPrompt}</span></a>
-                  </li>
-                ))}
-              </ol>
-              <div className="pb-menu-foot" style={{ transitionDelay: menu ? "200ms" : "0ms" }}>
-                <a href={mailto}>{email}</a>
-                <span className="pb-menu-language" aria-label={copy.language}>
-                  <a href={locale === "id" ? undefined : "/id"} aria-current={locale === "id" ? "page" : undefined}>ID</a>
-                  <span aria-hidden="true">/</span>
-                  <a href={locale === "en" ? undefined : "/en"} aria-current={locale === "en" ? "page" : undefined}>EN</a>
-                  <span aria-hidden="true">·</span>{clock} · UTC+7
-                </span>
-              </div>
-            </div>
-          </header>
 
           <div ref={heroRef} className="pb-hero">
             <h1 className="pb-sr">{headline.replace(/\n/g, " ")}</h1>
@@ -705,8 +840,99 @@ export default function PointBustTemplate({
             <a className="pb-hero-action" href={heroAction.href}>{heroAction.label} <span aria-hidden="true">↓</span></a>
           </div>
 
+          <div ref={frameRef} className="pb-frame" style={{ visibility: "hidden" }}>
+            <div className="pb-ftitle">
+              <span className="pb-chip"><i />{copy.workLabel}</span>
+              <h2>
+                {copy.workTitle}
+                <br />
+                <span>{copy.workTitle2}</span>
+              </h2>
+            </div>
+            <div className="pb-card pb-photo pb-c1" data-card data-dx="-1.2" data-dy="-0.6">
+              {projectItems[0].image ? <NextImage src={projectItems[0].image} alt="" width={360} height={300} sizes="220px" className="pb-card-image" /> : <span className="pb-project-placeholder" aria-hidden="true" />}
+              <span className="pb-project-caption"><span>{projectItems[0].title}</span><span>{projectItems[0].category}</span></span>
+            </div>
+            <div className="pb-card pb-photo pb-c2" data-card data-dx="-1" data-dy="0.7">
+              {projectItems[1].image ? <NextImage src={projectItems[1].image} alt="" width={300} height={250} sizes="200px" className="pb-card-image" /> : <span className="pb-project-placeholder" aria-hidden="true" />}
+              <span className="pb-project-caption"><span>{projectItems[1].title}</span><span>{projectItems[1].category}</span></span>
+            </div>
+            <div className="pb-card pb-add pb-c3" data-card data-dx="-1.5" data-dy="0.2">
+              <i aria-hidden="true" />
+              <span>{categoryLinks[0].label}</span>
+            </div>
+            <div className="pb-card pb-tools pb-c4" data-card data-dx="1" data-dy="-0.9">
+              {copy.tools.map((tool) => <span key={tool}>{tool}</span>)}
+            </div>
+            <div className="pb-card pb-focus pb-c5" data-card data-dx="1.4" data-dy="-0.2">
+              <div className="pb-ch"><span>{copy.categoryPrompt}</span></div>
+              <div className="pb-bars" aria-hidden="true">
+                {[38, 68, 48, 82, 56, 72, 90].map((v, i) => <i key={i} className={i === 6 ? "pb-now" : ""} style={{ height: v + "%" }} />)}
+              </div>
+              <div className="pb-axis"><span>{categoryLinks[0].label}</span><span>{categoryLinks[1].label}</span></div>
+            </div>
+            <div className="pb-card pb-compose pb-c6" data-card data-dx="0" data-dy="1.2">
+              <span>{typedPhrase.slice(0, typed)}</span>
+              <i className="pb-caret" aria-hidden="true" />
+            </div>
+          </div>
+
+          {softwareExperience && (
+            <div ref={memRef} className="pb-pane pb-right" style={{ visibility: "hidden" }} aria-label={`${softwareExperience.role} — ${softwareExperience.organization}`}>
+              <div className="pb-flow pb-exp-flow">
+                <div className="pb-pills">
+                  <span className="pb-chip"><i />{experience.experienceEyebrow}</span>
+                  <span className="pb-meta">{softwareExperience.period}</span>
+                </div>
+                <h2 className="pb-h2">{softwareExperience.role}</h2>
+                <p className="pb-exp-org">{softwareExperience.organization}</p>
+                <p className="pb-p">{softwareExperience.contribution}</p>
+                <a className="pb-exp-link" href={`/${locale}${softwareExperience.href}`}>{softwareExperience.caseStudyLabel} <b aria-hidden="true">↗</b></a>
+              </div>
+            </div>
+          )}
+          {dataExperience && (
+            <div ref={buildRef} className="pb-pane pb-left" style={{ visibility: "hidden" }} aria-label={`${dataExperience.role} — ${dataExperience.organization}`}>
+              <div className="pb-flow pb-exp-flow">
+                <div className="pb-pills">
+                  <span className="pb-chip"><i />{experience.experienceEyebrow}</span>
+                  <span className="pb-meta">{dataExperience.period}</span>
+                </div>
+                <h2 className="pb-h2">{dataExperience.role}</h2>
+                <p className="pb-exp-org">{dataExperience.organization}</p>
+                <p className="pb-p">{dataExperience.contribution}</p>
+                <a className="pb-exp-link" href={`/${locale}${dataExperience.href}`}>{dataExperience.caseStudyLabel} <b aria-hidden="true">↗</b></a>
+              </div>
+            </div>
+          )}
+
         </div>
+        <span id="experience" className="pb-anchor" style={{ top: "calc(3.4 * " + height + ")" }} aria-hidden="true" />
       </div>
+
+      <section className="pb-exp-fallback" aria-labelledby="pb-exp-fallback-title">
+        <div className="pb-exp-fb-inner">
+          <div className="pb-exp-fb-head">
+            <span className="pb-eyebrow">{experience.experienceEyebrow}</span>
+            <h2 id="pb-exp-fallback-title">{experience.experienceTitle}</h2>
+            <p>{experience.experienceIntro}</p>
+          </div>
+          <div className="pb-exp-fb-grid">
+            {experience.internships.map((item, index) => (
+              <article className="pb-exp-fb-card" key={item.role}>
+                <span className="pb-exp-fb-index" aria-hidden="true">{"0" + (index + 1)}</span>
+                <div>
+                  <span className="pb-exp-fb-period">{item.period}</span>
+                  <h3>{item.role}</h3>
+                  <p className="pb-exp-org">{item.organization}</p>
+                  <p className="pb-exp-fb-contribution">{item.contribution}</p>
+                </div>
+                <a className="pb-exp-link" href={`/${locale}${item.href}`}>{item.caseStudyLabel} <b aria-hidden="true">↗</b></a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   )
 }
@@ -729,9 +955,9 @@ const CSS =
   ".pb-ink{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 70%,#141418 0%,var(--pb-ink) 60%)}" +
   ".pb-headline,.pb-gl{position:absolute;inset:0;width:100%;height:100%;display:block}" +
   /* nav */
-  ".pb-nav{position:absolute;top:calc(18px * var(--pb-k));left:0;right:0;display:flex;justify-content:center;z-index:5;pointer-events:none}" +
-  ".pb-pill{pointer-events:auto;display:flex;align-items:center;gap:calc(14px * var(--pb-k));height:calc(46px * var(--pb-k));padding:0 calc(6px * var(--pb-k));border-radius:calc(14px * var(--pb-k));background:rgba(30,30,35,.82);border:1px solid var(--pb-line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:calc(13px * var(--pb-k));white-space:nowrap}" +
-  ".pb-grid{display:grid;place-items:center;width:calc(34px * var(--pb-k));height:calc(34px * var(--pb-k));border-radius:calc(9px * var(--pb-k));background:rgba(255,255,255,.07);color:#bdbcc6;transition:background .3s,color .3s}" +
+  ".pb-nav{position:fixed;top:calc(16px * var(--pb-k));left:0;right:0;display:flex;justify-content:center;z-index:40;pointer-events:none}" +
+  ".pb-pill{pointer-events:auto;display:flex;align-items:center;gap:calc(6px * var(--pb-k));height:calc(52px * var(--pb-k));padding:0 calc(8px * var(--pb-k));border-radius:calc(16px * var(--pb-k));background:rgba(24,24,29,.84);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 36px -14px rgba(0,0,0,.6);font-size:calc(13.5px * var(--pb-k));white-space:nowrap}" +
+  ".pb-grid{display:grid;place-items:center;width:calc(36px * var(--pb-k));height:calc(36px * var(--pb-k));border-radius:calc(10px * var(--pb-k));background:rgba(255,255,255,.07);color:#c7c6d0;transition:background .25s,color .25s}" +
   ".pb-grid[aria-expanded=true]{background:var(--pb-lime);color:#121208}" +
   ".pb-grid:focus-visible,.pb-root a:focus-visible,.pb-root button:focus-visible{outline:2px solid var(--pb-lilac);outline-offset:2px}" +
   /* the nine dots fold into a cross: the corners slide in to the centre line, the edges fade */
@@ -757,15 +983,26 @@ const CSS =
   ".pb-menu li a[aria-current] small{color:var(--pb-lime)}" +
   ".pb-menu-foot{display:flex;justify-content:space-between;gap:12px;margin-top:calc(6px * var(--pb-k));padding:calc(12px * var(--pb-k)) calc(12px * var(--pb-k)) calc(6px * var(--pb-k));border-top:1px solid var(--pb-line);font-size:calc(12px * var(--pb-k));color:var(--pb-mute);opacity:0;transform:translateY(6px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}" +
   ".pb-menu-foot a{color:#e9e8ee}" +
-  ".pb-clock{font-variant-numeric:tabular-nums;color:#e9e8ee}" +
-  ".pb-sep{width:1px;height:calc(16px * var(--pb-k));background:var(--pb-line)}" +
+  ".pb-clock{padding:0 calc(6px * var(--pb-k));font-variant-numeric:tabular-nums;font-size:calc(13px * var(--pb-k));color:#d6d5df}" +
+  ".pb-sep{width:1px;height:calc(18px * var(--pb-k));margin:0 calc(2px * var(--pb-k));background:rgba(255,255,255,.1)}" +
   ".pb-status{display:inline-flex;align-items:center;gap:8px;color:#bcbbc5}" +
   ".pb-status i,.pb-chip i{width:6px;height:6px;border-radius:50%;background:#8fd9a8;box-shadow:0 0 0 3px rgba(143,217,168,.14);animation:pb-blink 2.4s ease-in-out infinite}" +
-  ".pb-link{position:relative;color:#c9c8d1;transition:color .25s}" +
-  ".pb-link::after{content:'';position:absolute;left:50%;bottom:calc(-9px * var(--pb-k));width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--pb-lime);transform:scale(0);transition:transform .35s cubic-bezier(.2,.8,.2,1)}" +
-  ".pb-link[aria-current]{color:#fff}" +
+  ".pb-link{position:relative;display:inline-flex;align-items:center;gap:5px;padding:calc(7px * var(--pb-k)) calc(12px * var(--pb-k));border-radius:calc(10px * var(--pb-k));color:#c9c8d1;font-weight:500;transition:color .2s,background-color .2s}" +
+  ".pb-link::after{content:'';position:absolute;left:50%;bottom:calc(2px * var(--pb-k));width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--pb-lime);transform:scale(0);transition:transform .3s cubic-bezier(.2,.8,.2,1)}" +
+  ".pb-link[aria-current]{color:#fff;background:rgba(255,255,255,.08)}" +
   ".pb-link[aria-current]::after{transform:scale(1)}" +
-  ".pb-cta{display:inline-flex;align-items:center;height:calc(34px * var(--pb-k));padding:0 calc(15px * var(--pb-k));border-radius:calc(9px * var(--pb-k));background:var(--pb-lime);color:#121208;font-weight:600}" +
+  ".pb-chev{font-size:10px;opacity:.65;transition:transform .25s}" +
+  ".pb-nav-drop{position:relative;display:inline-flex;align-items:center}" +
+  ".pb-sub{position:absolute;top:calc(100% + 10px);left:50%;min-width:calc(248px * var(--pb-k));padding:calc(6px * var(--pb-k));border-radius:calc(14px * var(--pb-k));background:rgba(24,24,29,.94);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 44px -16px rgba(0,0,0,.72);transform:translate(-50%,-4px) scale(.98);opacity:0;visibility:hidden;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s .2s}" +
+  ".pb-sub::before{content:'';position:absolute;left:0;right:0;top:-12px;height:12px}" +
+  ".pb-sub a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(9px * var(--pb-k)) calc(12px * var(--pb-k));border-radius:calc(9px * var(--pb-k));font-size:calc(13px * var(--pb-k));color:#dcdbe3;transition:background-color .2s,color .2s}" +
+  ".pb-sub a b{font-weight:400;color:var(--pb-mute);transition:transform .2s,color .2s}" +
+  ".pb-nav-drop:hover .pb-sub,.pb-nav-drop:focus-within .pb-sub{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s}" +
+  ".pb-nav-drop:hover .pb-chev,.pb-nav-drop:focus-within .pb-chev{transform:rotate(180deg)}" +
+  ".pb-language{display:inline-flex;align-items:center;gap:2px;padding:calc(3px * var(--pb-k));border-radius:calc(10px * var(--pb-k));background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}" +
+  ".pb-language a{padding:calc(4px * var(--pb-k)) calc(8px * var(--pb-k));border-radius:calc(7px * var(--pb-k));font-size:calc(12px * var(--pb-k));font-weight:600;color:#a7a6b2;transition:color .2s,background-color .2s}" +
+  ".pb-language a[aria-current=page]{background:rgba(231,236,60,.16);color:var(--pb-lime)}" +
+  ".pb-cta{display:inline-flex;align-items:center;height:calc(36px * var(--pb-k));padding:0 calc(16px * var(--pb-k));border-radius:calc(10px * var(--pb-k));background:var(--pb-lime);color:#121208;font-weight:600;transition:filter .2s,transform .2s}" +
   ".pb-root[data-size=m] .pb-wide{display:none}" +
   ".pb-root[data-size=s] .pb-wide,.pb-root[data-size=s] .pb-status,.pb-root[data-size=s] .pb-sep{display:none}" +
   /* intro: the chrome arrives in beats once the points begin to gather */
@@ -791,11 +1028,11 @@ const CSS =
   ".pb-ftitle{position:absolute;left:0;right:0;top:calc(22px * var(--pb-k));display:flex;flex-direction:column;align-items:center;gap:calc(12px * var(--pb-k));text-align:center}" +
   ".pb-ftitle h2{font-size:calc(27px * var(--pb-k));line-height:1.22;font-weight:400;letter-spacing:-.015em;color:#f4f3f7}" +
   ".pb-card{position:absolute;border-radius:calc(16px * var(--pb-k));background:var(--pb-card);border:1px solid var(--pb-line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 24px 60px -20px rgba(10,10,20,.55);color:#ecebf1;font-size:calc(13px * var(--pb-k))}" +
-  ".pb-photo{padding:calc(6px * var(--pb-k)) calc(6px * var(--pb-k)) 0}" +
-  ".pb-photo img{width:100%;height:calc(100% - 30px * var(--pb-k));object-fit:cover;border-radius:calc(11px * var(--pb-k))}" +
-  ".pb-project-caption{display:flex;justify-content:space-between;align-items:center;height:calc(30px * var(--pb-k));padding:0 calc(6px * var(--pb-k));color:#d7d6de;gap:6px;overflow:hidden}" +
-  ".pb-project-caption span{overflow:hidden;text-overflow:ellipsis}" +
-  ".pb-project-caption span:last-child{font-size:calc(10px * var(--pb-k));color:var(--pb-mute);text-align:right}" +
+  ".pb-photo{display:flex;flex-direction:column;padding:calc(6px * var(--pb-k))}" +
+  ".pb-photo img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:calc(11px * var(--pb-k))}" +
+  ".pb-project-caption{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:calc(8px * var(--pb-k)) calc(4px * var(--pb-k)) calc(2px * var(--pb-k));color:#d7d6de;min-width:0}" +
+  ".pb-project-caption span:first-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:calc(12px * var(--pb-k));font-weight:600;line-height:1.3;color:#f4f3f7}" +
+  ".pb-project-caption span:last-child{max-width:100%;font-size:calc(10px * var(--pb-k));line-height:1.3;color:var(--pb-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
   ".pb-project-placeholder{display:block;width:100%;height:calc(100% - 30px * var(--pb-k));border-radius:calc(11px * var(--pb-k));background:radial-gradient(ellipse at 30% 20%,rgba(199,170,243,.5),transparent 58%),linear-gradient(135deg,#202027,#41404b)}" +
   ".pb-placeholder-head{position:absolute;z-index:2;left:50%;top:50%;width:min(34vw,300px);aspect-ratio:.76;transform:translate(-50%,-44%);border-radius:48% 48% 42% 42%;background:radial-gradient(ellipse at 48% 32%,rgba(231,236,60,.5),transparent 40%),radial-gradient(ellipse at 52% 58%,#777584 0%,#292831 60%,transparent 72%);filter:drop-shadow(0 0 45px rgba(199,170,243,.16));opacity:.75}" +
   ".pb-placeholder-head span{position:absolute;left:50%;top:23%;width:28%;height:8%;transform:translateX(-50%);border-radius:50%;background:rgba(231,236,60,.22);filter:blur(12px)}" +
@@ -805,10 +1042,10 @@ const CSS =
   ".pb-language{display:flex;align-items:center;gap:5px}.pb-language a[aria-current=page]{color:var(--pb-lime)}" +
   ".pb-menu-language{display:flex;align-items:center;gap:6px}.pb-menu-language a[aria-current=page]{color:var(--pb-lime)}" +
   ".pb-third-project{display:flex;flex-direction:column;gap:10px;color:#f4f3f7}" +
-  ".pb-c1{left:calc(-135px * var(--pb-k));top:calc(30px * var(--pb-k));width:calc(180px * var(--pb-k));height:calc(166px * var(--pb-k))}" +
-  ".pb-c2{left:calc(-82px * var(--pb-k));top:calc(232px * var(--pb-k));width:calc(150px * var(--pb-k));height:calc(132px * var(--pb-k))}" +
-  ".pb-add{left:calc(-235px * var(--pb-k));top:calc(214px * var(--pb-k));display:flex;align-items:center;gap:calc(10px * var(--pb-k));height:calc(42px * var(--pb-k));padding:0 calc(8px * var(--pb-k)) 0 calc(14px * var(--pb-k));white-space:nowrap}" +
-  ".pb-add b{display:grid;place-items:center;width:calc(26px * var(--pb-k));height:calc(26px * var(--pb-k));border-radius:calc(7px * var(--pb-k));background:rgba(255,255,255,.1);font-weight:400}" +
+  ".pb-c1{left:calc(-160px * var(--pb-k));top:calc(24px * var(--pb-k));width:calc(204px * var(--pb-k));height:calc(190px * var(--pb-k))}" +
+  ".pb-c2{left:calc(-138px * var(--pb-k));top:calc(248px * var(--pb-k));width:calc(188px * var(--pb-k));height:calc(178px * var(--pb-k))}" +
+  ".pb-add{left:calc(-262px * var(--pb-k));top:calc(210px * var(--pb-k));display:inline-flex;align-items:center;gap:calc(8px * var(--pb-k));height:calc(40px * var(--pb-k));padding:0 calc(14px * var(--pb-k));white-space:nowrap}" +
+  ".pb-add i{width:6px;height:6px;border-radius:50%;background:var(--pb-lime);box-shadow:0 0 0 3px rgba(231,236,60,.14);flex:none}" +
   ".pb-tools{right:calc(-92px * var(--pb-k));top:calc(22px * var(--pb-k));display:flex;gap:calc(6px * var(--pb-k));padding:calc(6px * var(--pb-k));white-space:nowrap}" +
   ".pb-tools span{display:inline-flex;align-items:center;gap:calc(8px * var(--pb-k));height:calc(30px * var(--pb-k));padding:0 calc(8px * var(--pb-k)) 0 calc(11px * var(--pb-k));border-radius:calc(9px * var(--pb-k));background:rgba(255,255,255,.06)}" +
   ".pb-key{display:inline-grid;place-items:center;min-width:calc(22px * var(--pb-k));height:calc(20px * var(--pb-k));padding:0 calc(5px * var(--pb-k));border-radius:calc(5px * var(--pb-k));background:rgba(255,255,255,.09);color:#b9b8c2;font-size:calc(11px * var(--pb-k))}" +
@@ -825,9 +1062,11 @@ const CSS =
   ".pb-toast b{display:grid;place-items:center;width:calc(22px * var(--pb-k));height:calc(22px * var(--pb-k));border-radius:50%;background:var(--pb-lilac);color:#1b1430}" +
   /* phone layout of the frame scene */
   ".pb-root[data-size=s] .pb-ftitle h2{font-size:18px}" +
-  ".pb-root[data-size=s] .pb-c1{left:0;top:-128px;width:112px;height:112px}" +
-  ".pb-root[data-size=s] .pb-c2{left:0;top:auto;bottom:-152px;width:112px;height:104px}" +
-  ".pb-root[data-size=s] .pb-add{left:124px;top:auto;bottom:-152px;height:36px}" +
+  ".pb-root[data-size=s] .pb-c1{left:0;top:-136px;width:128px;height:122px}" +
+  ".pb-root[data-size=s] .pb-c2{left:0;top:auto;bottom:-166px;width:128px;height:120px}" +
+  ".pb-root[data-size=s] .pb-add{left:136px;top:auto;bottom:-166px;height:36px;padding:0 12px}" +
+  ".pb-root[data-size=s] .pb-project-caption span:first-child{font-size:11px}" +
+  ".pb-root[data-size=s] .pb-project-caption span:last-child{font-size:9px}" +
   ".pb-root[data-size=s] .pb-tools{display:none}" +
   ".pb-root[data-size=s] .pb-focus{right:0;top:-128px;width:calc(100% - 124px);height:112px;padding:10px;gap:6px}" +
   ".pb-root[data-size=s] .pb-compose{left:12px;right:12px;width:auto;bottom:-26px;height:48px;font-size:12px;padding:0 12px}" +
@@ -867,9 +1106,40 @@ const CSS =
   ".pb-chip i.pb-live{background:var(--pb-lime);box-shadow:0 0 0 3px rgba(231,236,60,.14)}" +
   ".pb-root[data-size=s] .pb-pane{top:53%;left:16px;right:16px}" +
   ".pb-root[data-short] .pb-pane{bottom:56px}" +
-  ".pb-root[data-size=m] .pb-add{left:calc(-110px * var(--pb-k));top:calc(378px * var(--pb-k))}" +
   ".pb-root[data-size=m] .pb-tools{top:calc(-58px * var(--pb-k))}" +
   ".pb-root[data-size=s] .pb-h2{font-size:22px}" +
+  /* experience panes: one internship on either side of the face */
+  ".pb-exp-flow,.pb-exp-fallback{font-family:var(--font-pixel),'Courier New',monospace}" +
+  ".pb-exp-flow{gap:calc(16px * var(--pb-k));padding:calc(24px * var(--pb-k)) calc(4px * var(--pb-k)) calc(36px * var(--pb-k))}" +
+  ".pb-exp-flow .pb-pills{margin:0}" +
+  ".pb-exp-flow .pb-chip{font-size:calc(14px * var(--pb-k));height:calc(32px * var(--pb-k))}" +
+  ".pb-exp-flow .pb-meta{font-size:calc(14px * var(--pb-k))}" +
+  ".pb-exp-flow .pb-h2{font-size:calc(38px * var(--pb-k));line-height:1.16;font-weight:600;letter-spacing:0}" +
+  ".pb-exp-org{font-size:calc(19px * var(--pb-k));line-height:1.45;font-weight:600;color:var(--pb-lime);letter-spacing:0}" +
+  ".pb-exp-flow .pb-p{max-width:36ch;font-size:calc(18px * var(--pb-k));line-height:1.65;color:#b4b3bd;letter-spacing:.01em}" +
+  ".pb-exp-link{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:calc(46px * var(--pb-k));padding:0 calc(20px * var(--pb-k));border-radius:calc(12px * var(--pb-k));background:var(--pb-lime);color:#121208;font-size:calc(15px * var(--pb-k));font-weight:600;transition:filter .25s}" +
+  ".pb-exp-link b{display:inline-block;font-weight:400;transition:transform .35s cubic-bezier(.2,.8,.2,1)}" +
+  ".pb-root[data-size=s] .pb-exp-flow{padding:calc(8px * var(--pb-k)) 0 calc(24px * var(--pb-k));gap:calc(12px * var(--pb-k))}" +
+  ".pb-root[data-size=s] .pb-exp-flow .pb-h2{font-size:calc(27px * var(--pb-k))}" +
+  ".pb-root[data-size=s] .pb-exp-org{font-size:calc(16px * var(--pb-k))}" +
+  ".pb-root[data-size=s] .pb-exp-flow .pb-p{font-size:calc(15px * var(--pb-k))}" +
+  ".pb-root[data-size=s] .pb-exp-link{height:calc(42px * var(--pb-k));font-size:calc(14px * var(--pb-k))}" +
+  /* anchor that lands the Experience links inside the scrolling stage */
+  ".pb-anchor{position:absolute;left:0;width:1px;height:1px;pointer-events:none}" +
+  /* static experience list for reduced motion */
+  ".pb-exp-fallback{display:none;background:var(--pb-ink);padding:clamp(72px,9vw,120px) 24px;color:var(--pb-text)}" +
+  ".pb-exp-fb-inner{max-width:1120px;margin:0 auto}" +
+  ".pb-exp-fb-head{max-width:720px;margin-bottom:48px}" +
+  ".pb-eyebrow{color:var(--pb-lilac);font-size:12px;font-weight:600;letter-spacing:.13em;text-transform:uppercase}" +
+  ".pb-exp-fb-head h2{margin:16px 0;font-size:clamp(38px,6vw,72px);line-height:1.04;letter-spacing:-.05em;font-weight:600}" +
+  ".pb-exp-fb-head p{color:#aaa9b3;font-size:16px;line-height:1.65}" +
+  ".pb-exp-fb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}" +
+  ".pb-exp-fb-card{display:flex;flex-direction:column;justify-content:space-between;gap:32px;padding:32px;border:1px solid rgba(255,255,255,.12);border-radius:24px;background:linear-gradient(150deg,rgba(199,170,243,.075),rgba(255,255,255,.025))}" +
+  ".pb-exp-fb-index{color:var(--pb-lilac);font-size:12px;letter-spacing:.1em}" +
+  ".pb-exp-fb-period{color:var(--pb-lime);font-size:12px}" +
+  ".pb-exp-fb-card h3{margin:12px 0 6px;font-size:clamp(24px,2.6vw,38px);line-height:1.1;letter-spacing:-.04em;font-weight:600}" +
+  ".pb-exp-fb-contribution{margin-top:20px;max-width:52ch;color:#aaa9b3;font-size:15px;line-height:1.7}" +
+  ".pb-root[data-size=s] .pb-exp-fb-grid{grid-template-columns:1fr}" +
   /* footer */
   ".pb-footer{position:relative;padding:calc(72px * var(--pb-k)) calc(40px * var(--pb-k)) calc(28px * var(--pb-k));border-top:1px solid var(--pb-line);background:radial-gradient(70% 120% at 0% 0%,rgba(199,170,243,.07),transparent 60%),var(--pb-ink);font-size:calc(13px * var(--pb-k));color:var(--pb-mute)}" +
   ".pb-fmain{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:calc(48px * var(--pb-k));align-items:end}" +
@@ -891,5 +1161,5 @@ const CSS =
   ".pb-root[data-size=s] .pb-fbar,.pb-root[data-size=m] .pb-fbar{flex-direction:column;align-items:flex-start;margin-top:40px}" +
   "@keyframes pb-blink{0%,100%{opacity:1}50%{opacity:.35}}" +
   "@keyframes pb-grow{from{transform:scaleY(.04)}to{transform:scaleY(1)}}" +
-  "@media (hover:hover) and (pointer:fine){.pb-link:hover{color:#fff}.pb-cta:hover{filter:brightness(1.06)}.pb-fcta:hover b{transform:translateX(4px)}.pb-fbar a:hover b{transform:translateY(-3px)}.pb-fcols a:hover{color:var(--pb-lime)}.pb-menu li a:hover{background:rgba(255,255,255,.06)}.pb-grid:hover{color:#fff}.pb-tags span:hover,.pb-keys>*:hover{background:rgba(255,255,255,.12)}.pb-seg button:hover{color:#f1f0f4}}" +
-  "@media (prefers-reduced-motion:reduce){.pb-bars i,.pb-status i,.pb-chip i,.pb-caret{animation:none}.pb-pill,.pb-badges,.pb-tag,.pb-menu,.pb-menu li,.pb-menu-foot,.pb-dots i{transition:none;filter:none}}"
+  "@media (hover:hover) and (pointer:fine){.pb-link:hover{color:#fff;background:rgba(255,255,255,.1)}.pb-sub a:hover{color:#fff;background:rgba(255,255,255,.09)}.pb-sub a:hover b{color:var(--pb-lime);transform:translate(2px,-2px)}.pb-language a:hover{color:#fff;background:rgba(255,255,255,.09)}.pb-exp-link:hover{filter:brightness(1.06)}.pb-exp-link:hover b{transform:translate(2px,-2px)}.pb-cta:hover{filter:brightness(1.06);transform:translateY(-1px)}.pb-fcta:hover b{transform:translateX(4px)}.pb-fbar a:hover b{transform:translateY(-3px)}.pb-fcols a:hover{color:var(--pb-lime)}.pb-menu li a:hover{background:rgba(255,255,255,.06)}.pb-grid:hover{color:#fff;background:rgba(255,255,255,.14)}.pb-tags span:hover,.pb-keys>*:hover{background:rgba(255,255,255,.12)}.pb-seg button:hover{color:#f1f0f4}}" +
+  "@media (prefers-reduced-motion:reduce){.pb-bars i,.pb-status i,.pb-chip i,.pb-caret{animation:none}.pb-pill,.pb-badges,.pb-tag,.pb-menu,.pb-menu li,.pb-menu-foot,.pb-dots i{transition:none;filter:none}.pb-track{height:auto!important}.pb-stage{position:relative}.pb-pane{display:none}.pb-anchor{position:relative;top:auto!important}.pb-exp-fallback{display:block}.pb-exp-fb-grid{grid-template-columns:1fr}}"
