@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { X, Send, Bot, Loader2 } from 'lucide-react';
+import { X, Send, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Dictionary } from '@/messages/id';
 import type { Locale } from '@/lib/i18n/config';
@@ -76,7 +76,7 @@ export default function ChatWidget({ locale, copy }: ChatWidgetProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.5, transition: { duration: 0.2 } }}
             onClick={handleOpenChat} // Klik gelembung juga membuka chat
-            className="fixed bottom-24 right-6 z-50 max-w-[200px] cursor-pointer hidden md:block"
+            className="fixed bottom-28 right-6 z-50 max-w-[200px] cursor-pointer hidden md:block"
           >
             <div className="bg-[#15151a] text-[#f1f0f4] px-4 py-3 rounded-xl shadow-xl border border-white/10 relative">
               <p className="text-sm font-medium leading-tight">
@@ -99,20 +99,103 @@ export default function ChatWidget({ locale, copy }: ChatWidgetProps) {
         )}
       </AnimatePresence>
 
-      {/* --- TOMBOL UTAMA (ROBOT) --- */}
+      {/* --- TOMBOL UTAMA (ROBOT MASKOT) --- */}
       <motion.button
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.92 }}
+        animate={{ y: [0, -4, 0] }}
+        transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
         onClick={handleOpenChat} // Panggil fungsi handleOpenChat
         aria-label={copy.open}
-        className={`fixed bottom-6 right-6 z-50 p-4 bg-[#e7ec3c] text-[#111115] rounded-full shadow-lg shadow-[#e7ec3c]/15 transition-all ${isOpen ? 'hidden' : 'flex'} items-center justify-center`}
+        className={`group fixed bottom-5 right-6 z-50 h-20 w-[72px] bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e7ec3c] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c] rounded-xl ${isOpen ? 'hidden' : 'flex'} items-center justify-center`}
       >
-        <Bot size={28} className="text-[#111115]" />
-        
-        {/* Titik Merah Notifikasi (Biar makin menarik perhatian) */}
-        {showWelcome && (
-          <span className="absolute top-0 right-0 w-4 h-4 bg-[#c7aaf3] rounded-full border-2 border-[#0a0a0c] animate-pulse"></span>
-        )}
+        <svg
+          viewBox="0 0 44 50"
+          className="h-[76px] w-[66px] overflow-visible drop-shadow-[0_10px_20px_rgba(0,0,0,0.7)] transition-[filter] duration-200 group-hover:drop-shadow-[0_12px_26px_rgba(231,236,60,0.34)]"
+          aria-hidden="true"
+        >
+          {/* Antena */}
+          <line x1="22" y1="8.5" x2="22" y2="4.2" stroke="#c7aaf3" strokeWidth="2.1" strokeLinecap="round" />
+          <motion.circle
+            cx="22"
+            cy="3.2"
+            r="2.2"
+            fill="#c7aaf3"
+            animate={{ opacity: [0.6, 1, 0.6] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          {/* Telinga kiri & kanan */}
+          <rect x="6.5" y="15" width="3.2" height="7.5" rx="1.6" fill="#e7ec3c" />
+          <rect x="34.3" y="15" width="3.2" height="7.5" rx="1.6" fill="#e7ec3c" />
+          {/* Kepala */}
+          <rect
+            x="9.5"
+            y="8.5"
+            width="25"
+            height="19.5"
+            rx="7.5"
+            fill="#24242f"
+            stroke="rgba(255,255,255,0.22)"
+            strokeWidth="1.2"
+          />
+          {/* Visor hitam */}
+          <rect x="12.5" y="12" width="19" height="10.5" rx="4.5" fill="#0b0b0f" />
+          {/* Mata lime berkedip */}
+          <motion.g
+            style={{ transformOrigin: '22px 17.2px' }}
+            animate={{ scaleY: [1, 1, 0.12, 1, 1] }}
+            transition={{ duration: 3.8, repeat: Infinity, times: [0, 0.86, 0.91, 0.96, 1], ease: 'easeInOut' }}
+          >
+            <rect x="16" y="15" width="3.8" height="4.4" rx="1.9" fill="#e7ec3c" />
+            <rect x="24.2" y="15" width="3.8" height="4.4" rx="1.9" fill="#e7ec3c" />
+          </motion.g>
+          {/* Senyum halus */}
+          <path
+            d="M19 24.8c1.5 1 4.5 1 6 0"
+            fill="none"
+            stroke="#c7aaf3"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            opacity="0.85"
+          />
+          {/* Leher */}
+          <rect x="19" y="28" width="6" height="2.6" rx="1.2" fill="#1b1b24" />
+          {/* Lengan kiri */}
+          <rect x="7.8" y="31.5" width="4.2" height="10" rx="2.1" fill="#2b2b38" stroke="rgba(255,255,255,0.16)" strokeWidth="0.9" />
+          <circle cx="9.9" cy="41.8" r="1.8" fill="#c7aaf3" />
+          {/* Lengan kanan (melambai) */}
+          <motion.g
+            style={{ transformOrigin: '33px 32.5px' }}
+            animate={{ rotate: [0, -18, 6, -14, 0] }}
+            transition={{ duration: 2.8, repeat: Infinity, repeatDelay: 1.8, ease: 'easeInOut' }}
+          >
+            <rect x="32" y="31.5" width="4.2" height="10" rx="2.1" fill="#2b2b38" stroke="rgba(255,255,255,0.16)" strokeWidth="0.9" />
+            <circle cx="34.1" cy="41.8" r="1.8" fill="#e7ec3c" />
+          </motion.g>
+          {/* Badan / Torso */}
+          <rect
+            x="13"
+            y="30"
+            width="18"
+            height="13.5"
+            rx="5.2"
+            fill="#24242f"
+            stroke="rgba(255,255,255,0.22)"
+            strokeWidth="1.2"
+          />
+          {/* Chest core */}
+          <motion.circle
+            cx="22"
+            cy="36.8"
+            r="2.4"
+            fill="#e7ec3c"
+            animate={{ opacity: [0.55, 1, 0.55] }}
+            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          {/* Kaki kecil */}
+          <rect x="16" y="43.2" width="4.4" height="4.2" rx="2" fill="#1f1f29" stroke="rgba(255,255,255,0.16)" strokeWidth="0.9" />
+          <rect x="23.6" y="43.2" width="4.4" height="4.2" rx="2" fill="#1f1f29" stroke="rgba(255,255,255,0.16)" strokeWidth="0.9" />
+        </svg>
       </motion.button>
 
       {/* --- MODAL CHAT (TETAP SAMA) --- */}
@@ -127,8 +210,15 @@ export default function ChatWidget({ locale, copy }: ChatWidgetProps) {
             {/* Header */}
             <div className="p-4 bg-[#19191f] border-b border-white/10 flex justify-between items-center">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-[#c7aaf3]/15 flex items-center justify-center border border-[#c7aaf3]/25">
-                  <Bot size={18} className="text-[#c7aaf3]" />
+                <div className="w-8 h-8 rounded-full bg-[#24242f] flex items-center justify-center border border-[#c7aaf3]/35">
+                  <svg viewBox="0 0 40 40" className="h-5 w-5" aria-hidden="true">
+                    <line x1="20" y1="9" x2="20" y2="5" stroke="#c7aaf3" strokeWidth="2.6" strokeLinecap="round" />
+                    <circle cx="20" cy="4" r="2.6" fill="#c7aaf3" />
+                    <rect x="7" y="10" width="26" height="23" rx="8.5" fill="#24242f" />
+                    <rect x="10.5" y="14.5" width="19" height="12" rx="5" fill="#0b0b0f" />
+                    <rect x="14" y="18" width="4" height="5" rx="2" fill="#e7ec3c" />
+                    <rect x="22" y="18" width="4" height="5" rx="2" fill="#e7ec3c" />
+                  </svg>
                 </div>
                 <div>
                   <h3 className="text-[#f1f0f4] font-bold text-sm">Nafis AI</h3>
