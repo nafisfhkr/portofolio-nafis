@@ -26,6 +26,8 @@ export default function HomeProjects({ projects, locale, copy }: Props) {
           depth={120}
           skewAmount={6}
           visibleCards={selected.length}
+          autoplay={false}
+          loop={false}
           delay={4000}
           pauseOnHover
           draggable

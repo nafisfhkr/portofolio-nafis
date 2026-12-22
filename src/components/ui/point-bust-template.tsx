@@ -261,7 +261,6 @@ export default function PointBustTemplate({
   const [clock, setClock] = React.useState("--:--:--")
   const copy = COPY[locale]
   const projectItems = projects.slice(0, 3)
-  const [softwareExperience, dataExperience] = experience.internships
   const typedPhrase = copy.compose
   const [typed, setTyped] = React.useState(0)
   const typingRef = React.useRef({ on: false, timer: 0 })
@@ -877,37 +876,51 @@ export default function PointBustTemplate({
             </div>
           </div>
 
-          {softwareExperience && (
-            <div ref={memRef} className="pb-pane pb-right" style={{ visibility: "hidden" }} aria-label={`${softwareExperience.role} — ${softwareExperience.organization}`}>
-              <div className="pb-flow pb-exp-flow">
-                <div className="pb-pills">
-                  <span className="pb-chip"><i />{experience.experienceEyebrow}</span>
-                  <span className="pb-meta">{softwareExperience.period}</span>
-                </div>
-                <h2 className="pb-h2">{softwareExperience.role}</h2>
-                <p className="pb-exp-org">{softwareExperience.organization}</p>
-                <p className="pb-p">{softwareExperience.contribution}</p>
-                <a className="pb-exp-link" href={`/${locale}${softwareExperience.href}`}>{softwareExperience.caseStudyLabel} <b aria-hidden="true">↗</b></a>
+          <div ref={memRef} className="pb-pane pb-right" style={{ visibility: "hidden" }} aria-label={experience.aboutEyebrow}>
+            <div className="pb-flow pb-exp-flow">
+              <div className="pb-pills">
+                <span className="pb-chip"><i />{experience.aboutEyebrow}</span>
+                <span className="pb-meta">{copy.open}</span>
+              </div>
+              <h2 className="pb-h2">{experience.aboutTitle}</h2>
+              <p className="pb-p">{experience.aboutIntro}</p>
+              <div className="pb-about-box">
+                <span className="pb-about-box-label">{experience.aboutTrainingLabel}</span>
+                <p className="pb-about-box-text">{experience.aboutTraining}</p>
+              </div>
+              <div className="pb-about-tools" aria-label={experience.aboutToolsLabel}>
+                {experience.aboutTools.map((tool) => (
+                  <span key={tool}>{tool}</span>
+                ))}
               </div>
             </div>
-          )}
-          {dataExperience && (
-            <div ref={buildRef} className="pb-pane pb-left" style={{ visibility: "hidden" }} aria-label={`${dataExperience.role} — ${dataExperience.organization}`}>
-              <div className="pb-flow pb-exp-flow">
+          </div>
+          {experience.internships.length > 0 && (
+            <div ref={buildRef} className="pb-pane pb-left" style={{ visibility: "hidden" }} aria-label={experience.experienceTitle}>
+              <div className="pb-flow pb-exp-flow pb-exp-stack-wrap">
                 <div className="pb-pills">
                   <span className="pb-chip"><i />{experience.experienceEyebrow}</span>
-                  <span className="pb-meta">{dataExperience.period}</span>
+                  <span className="pb-meta">{experience.experienceTitle}</span>
                 </div>
-                <h2 className="pb-h2">{dataExperience.role}</h2>
-                <p className="pb-exp-org">{dataExperience.organization}</p>
-                <p className="pb-p">{dataExperience.contribution}</p>
-                <a className="pb-exp-link" href={`/${locale}${dataExperience.href}`}>{dataExperience.caseStudyLabel} <b aria-hidden="true">↗</b></a>
+                <div className="pb-exp-stack">
+                  {experience.internships.map((item) => (
+                    <article key={`${item.role}-${item.organization}`} className="pb-exp-card">
+                      <div className="pb-exp-card-top">
+                        <h2 className="pb-exp-card-title">{item.role}</h2>
+                        <span className="pb-meta">{item.period}</span>
+                      </div>
+                      <p className="pb-exp-org">{item.organization}</p>
+                      <p className="pb-exp-card-desc">{item.contribution}</p>
+                      <a className="pb-exp-link" href={`/${locale}${item.href}`}>{item.caseStudyLabel} <b aria-hidden="true">↗</b></a>
+                    </article>
+                  ))}
+                </div>
               </div>
             </div>
           )}
 
         </div>
-        <span id="experience" className="pb-anchor" style={{ top: "calc(3.4 * " + height + ")" }} aria-hidden="true" />
+        <span id="experience" className="pb-anchor" style={{ top: "calc(4.3 * " + height + ")" }} aria-hidden="true" />
       </div>
 
       <section className="pb-exp-fallback" aria-labelledby="pb-exp-fallback-title">
@@ -1117,8 +1130,19 @@ const CSS =
   ".pb-exp-flow .pb-h2{font-size:calc(38px * var(--pb-k));line-height:1.16;font-weight:600;letter-spacing:0}" +
   ".pb-exp-org{font-size:calc(19px * var(--pb-k));line-height:1.45;font-weight:600;color:var(--pb-lime);letter-spacing:0}" +
   ".pb-exp-flow .pb-p{max-width:36ch;font-size:calc(18px * var(--pb-k));line-height:1.65;color:#b4b3bd;letter-spacing:.01em}" +
-  ".pb-exp-link{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:calc(46px * var(--pb-k));padding:0 calc(20px * var(--pb-k));border-radius:calc(12px * var(--pb-k));background:var(--pb-lime);color:#121208;font-size:calc(15px * var(--pb-k));font-weight:600;transition:filter .25s}" +
+  ".pb-exp-link{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:calc(42px * var(--pb-k));padding:0 calc(16px * var(--pb-k));border-radius:calc(10px * var(--pb-k));background:var(--pb-lime);color:#121208;font-size:calc(14px * var(--pb-k));font-weight:600;transition:filter .25s}" +
   ".pb-exp-link b{display:inline-block;font-weight:400;transition:transform .35s cubic-bezier(.2,.8,.2,1)}" +
+  ".pb-about-box{padding:calc(14px * var(--pb-k)) calc(16px * var(--pb-k));border-radius:calc(12px * var(--pb-k));border:1px solid rgba(199,170,243,.28);background:rgba(199,170,243,.06)}" +
+  ".pb-about-box-label{display:block;font-size:calc(12px * var(--pb-k));color:var(--pb-lime);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}" +
+  ".pb-about-box-text{font-size:calc(15px * var(--pb-k));line-height:1.55;color:#dcdbe3}" +
+  ".pb-about-tools{display:flex;flex-wrap:wrap;gap:8px}" +
+  ".pb-about-tools span{padding:calc(6px * var(--pb-k)) calc(10px * var(--pb-k));border-radius:calc(8px * var(--pb-k));border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);font-size:calc(13px * var(--pb-k));color:#e6e5eb}" +
+  ".pb-exp-stack-wrap{gap:calc(12px * var(--pb-k))}" +
+  ".pb-exp-stack{display:flex;flex-direction:column;gap:calc(12px * var(--pb-k))}" +
+  ".pb-exp-card{display:flex;flex-direction:column;gap:calc(8px * var(--pb-k));padding:calc(16px * var(--pb-k)) calc(18px * var(--pb-k));border-radius:calc(16px * var(--pb-k));border:1px solid rgba(255,255,255,.12);background:linear-gradient(150deg,rgba(199,170,243,.07),rgba(255,255,255,.025))}" +
+  ".pb-exp-card-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}" +
+  ".pb-exp-card-title{font-size:calc(24px * var(--pb-k));line-height:1.15;font-weight:600;color:#f3f2f6}" +
+  ".pb-exp-card-desc{font-size:calc(14.5px * var(--pb-k));line-height:1.55;color:#b4b3bd}" +
   ".pb-root[data-size=s] .pb-exp-flow{padding:calc(8px * var(--pb-k)) 0 calc(24px * var(--pb-k));gap:calc(12px * var(--pb-k))}" +
   ".pb-root[data-size=s] .pb-exp-flow .pb-h2{font-size:calc(27px * var(--pb-k))}" +
   ".pb-root[data-size=s] .pb-exp-org{font-size:calc(16px * var(--pb-k))}" +

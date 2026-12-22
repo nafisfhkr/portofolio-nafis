@@ -3,7 +3,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 const HORIZONTAL_SECTION_IDS = new Set(["projects", "process", "about", "contact"]);
-const SCROLL_MULTIPLIER = 1.5;
+const SCROLL_MULTIPLIER_DEFAULT = 1.5;
+const SCROLL_MULTIPLIER_SWAP = 2.4;
 
 const ITEM_SELECTOR = [
   ".home-about-statement",
@@ -56,6 +57,9 @@ export default function HorizontalScrollSections({ children }: { children: React
     const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let maxX = 0;
+    let swapRoot: HTMLElement | null = null;
+    let swapCount = 0;
+    let lastSwapIndex = 0;
     let targetProgress = 0;
     let currentProgress = 0;
     let rafId = 0;
@@ -214,8 +218,21 @@ export default function HorizontalScrollSections({ children }: { children: React
     };
 
     const applyProgress = (p: number) => {
-      const slideRatio = clamp01((p - 0.04) / 0.92);
-      const x = slideRatio * maxX;
+      let x = 0;
+      if (swapRoot && swapCount > 1) {
+        const swapRatio = clamp01((p - 0.04) / 0.44);
+        const targetIndex = Math.min(swapCount - 1, Math.floor(swapRatio * (swapCount - 0.01)));
+        if (targetIndex !== lastSwapIndex) {
+          lastSwapIndex = targetIndex;
+          swapRoot.dispatchEvent(new CustomEvent("card-swap:set-index", { detail: { index: targetIndex } }));
+        }
+        const slideRatio = clamp01((p - 0.54) / 0.4);
+        x = slideRatio * maxX;
+      } else {
+        const slideRatio = clamp01((p - 0.04) / 0.92);
+        x = slideRatio * maxX;
+      }
+
       rail.style.transform = `translate3d(${(-x).toFixed(2)}px, 0, 0)`;
       scrubPanels(x);
 
@@ -251,6 +268,9 @@ export default function HorizontalScrollSections({ children }: { children: React
     };
 
     const measure = () => {
+      swapRoot = rail.querySelector<HTMLElement>(".card-swap");
+      swapCount = swapRoot ? swapRoot.querySelectorAll("[data-swap-index]").length : 0;
+
       if (!isHorizontal()) {
         maxX = 0;
         targetProgress = 0;
@@ -269,7 +289,8 @@ export default function HorizontalScrollSections({ children }: { children: React
 
       splitHeadings();
       maxX = Math.max(0, rail.scrollWidth - window.innerWidth);
-      track.style.height = maxX > 0 ? `${Math.round(maxX * SCROLL_MULTIPLIER) + window.innerHeight}px` : "";
+      const multiplier = swapRoot && swapCount > 1 ? SCROLL_MULTIPLIER_SWAP : SCROLL_MULTIPLIER_DEFAULT;
+      track.style.height = maxX > 0 ? `${Math.round(maxX * multiplier) + window.innerHeight}px` : "";
       targetProgress = getRawProgress();
       currentProgress = targetProgress;
       applyProgress(currentProgress);
@@ -299,8 +320,14 @@ export default function HorizontalScrollSections({ children }: { children: React
       e.preventDefault();
       e.stopPropagation();
       const ratio = clamp01(panel.offsetLeft / maxX);
+      const targetRatio =
+        swapRoot && swapCount > 1
+          ? ratio === 0
+            ? 0.02
+            : 0.54 + ratio * 0.4
+          : 0.04 + ratio * 0.92;
       window.scrollTo({
-        top: trackTop + (0.04 + ratio * 0.92) * scrollable,
+        top: trackTop + targetRatio * scrollable,
         behavior: "smooth",
       });
       if (window.location.hash !== `#${id}`) {

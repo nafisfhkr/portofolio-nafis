@@ -40,6 +40,7 @@ export type CardSwapProps = {
   visibleCards?: number;
   delay?: number;
   autoplay?: boolean;
+  loop?: boolean;
   pauseOnHover?: boolean;
   draggable?: boolean;
   speed?: number;
@@ -180,6 +181,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
       visibleCards = 4,
       delay = 4000,
       autoplay = true,
+      loop = true,
       pauseOnHover = true,
       draggable = true,
       speed = 1,
@@ -240,6 +242,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
       visible,
       delay,
       autoplay,
+      loop,
       pauseOnHover,
       draggable,
       speed: clamp(speed, 0.1, 4),
@@ -377,11 +380,13 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
       const write = (card: DeckCard, s: typeof settingsRef.current) => {
         const { el, shade } = card;
         if (!el) return;
+        const hiddenByNoLoop = !s.loop && card.phase === 'rest' && card.index < state.order[0];
         el.style.transform = `translate3d(${card.x.toFixed(2)}px, ${card.y.toFixed(2)}px, ${card.z.toFixed(2)}px) rotate(${card.r.toFixed(3)}deg) skewY(${s.skew}deg)`;
         el.style.zIndex = String(layerOf(card));
-        const fade = clamp(s.visible - card.p, 0, 1);
+        const fade = hiddenByNoLoop ? 0 : clamp(s.visible - card.p, 0, 1);
         el.style.opacity = fade < 1 ? fade.toFixed(3) : '';
         el.style.visibility = fade <= 0.001 ? 'hidden' : '';
+        el.style.pointerEvents = hiddenByNoLoop ? 'none' : '';
         if (shade) {
           const depthT = clamp(card.p / Math.max(1, s.visible - 1), 0, 1);
           shade.style.opacity = (s.dim * 0.62 * depthT).toFixed(3);
@@ -539,6 +544,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
         const time = performance.now();
         const stagger = 0.05 / s.speed;
         if (direction > 0) {
+          if (!s.loop && state.order[0] >= count - 1) return;
           const front = deck[state.order[0]];
           state.order = [...state.order.slice(1), front.index];
           settleOrder(time, stagger * 1000);
@@ -554,6 +560,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
             front.v.y = options.velocity.y;
           }
         } else {
+          if (!s.loop && state.order[0] <= 0) return;
           const back = deck[state.order[count - 1]];
           state.order = [back.index, ...state.order.slice(0, count - 1)];
           settleOrder(time, stagger * 1000);
@@ -729,6 +736,18 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
         if (position > 0) goTo(position);
       };
 
+      const onSetIndex = (event: Event) => {
+        const custom = event as CustomEvent<{ index?: number }>;
+        const target = clamp(Math.round(custom.detail?.index ?? 0), 0, count - 1);
+        let guard = count;
+        while (state.order[0] < target && guard-- > 0) {
+          shift(1);
+        }
+        while (state.order[0] > target && guard-- > 0) {
+          shift(-1);
+        }
+      };
+
       const onVisibility = () => schedule();
 
       apiRef.current = {
@@ -783,6 +802,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
       root.addEventListener('pointerup', onUp);
       root.addEventListener('pointercancel', onUp);
       root.addEventListener('click', onClick);
+      root.addEventListener('card-swap:set-index', onSetIndex);
       document.addEventListener('visibilitychange', onVisibility);
       schedule();
 
@@ -798,6 +818,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
         root.removeEventListener('pointerup', onUp);
         root.removeEventListener('pointercancel', onUp);
         root.removeEventListener('click', onClick);
+        root.removeEventListener('card-swap:set-index', onSetIndex);
         document.removeEventListener('visibilitychange', onVisibility);
         apiRef.current = null;
       };

@@ -96,8 +96,14 @@ export const projects: readonly Project[] = [
     categories: ["software-engineering", "data-science"],
     featured: true,
     tech: ["Python", "Laravel", "Next.js"],
+    image: "/images/fluensy.png",
     sourceVisibility: "public",
     links: [
+      {
+        label: { id: "Demo langsung", en: "Live website" },
+        href: "https://fluensy.web.id/",
+        type: "demo",
+      },
       {
         label: { id: "Repo data science", en: "Data Science repository" },
         href: "https://github.com/nafisfhkr/Capstone-Project-Data-Science---CC26-PSU142",
@@ -111,22 +117,22 @@ export const projects: readonly Project[] = [
     ],
     content: {
       id: {
-        title: "Smart-Matching Influencer & Optimasi Budget",
+        title: "Fluensy — Smart-Matching Influencer & Optimasi Budget",
         summary:
-          "Capstone berupa platform smart-matching influencer dan optimasi budget untuk UMKM.",
+          "Platform analitik dan manajemen kampanye influencer berbasis AI untuk membantu UMKM menghindari fake followers, memilih kreator yang tepat, dan memaksimalkan ROI.",
         problem:
-          "UMKM membutuhkan dukungan untuk menemukan influencer yang sesuai dan merencanakan penggunaan budget.",
+          "UMKM dan brand sering kesulitan menilai kualitas audiens dari fake followers, mensimulasikan alokasi anggaran promosi, serta mengukur ROI kampanye secara terintegrasi.",
         approach:
-          "Menggabungkan alur Data Science capstone dengan aplikasi Fluensy sebagai satu studi kasus produk.",
+          "Menggabungkan AI Influencer Matching, simulasi optimasi budget, analisis insight audiens, serta pelacakan performa dan pembayaran real-time dalam platform web Fluensy.",
       },
       en: {
-        title: "Influencer Smart-Matching & Budget Optimization",
+        title: "Fluensy — Influencer Smart-Matching & Budget Optimization",
         summary:
-          "A capstone platform for influencer smart-matching and budget optimization for small businesses.",
+          "An AI-powered influencer analytics and campaign management platform helping SMEs avoid fake followers, pick relevant creators, and maximize campaign ROI.",
         problem:
-          "Small businesses need support finding suitable influencers and planning their budget.",
+          "SMEs and brands struggle to spot fake followers, simulate promotion budget allocation, and measure campaign ROI in one integrated workflow.",
         approach:
-          "Combines the Data Science capstone workflow with the Fluensy application as one product case study.",
+          "Combines AI Influencer Matching, a budget simulation engine, audience insight analytics, and real-time ROI and payment tracking inside the Fluensy web platform.",
       },
     },
   },
