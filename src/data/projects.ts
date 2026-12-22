@@ -50,9 +50,49 @@ export const projects: readonly Project[] = [
     },
   },
   {
+    slug: "ternak-siaga",
+    categories: ["software-engineering", "data-science"],
+    status: "prototype",
+    featured: true,
+    tech: ["Next.js", "FastAPI", "PostgreSQL", "OR-Tools"],
+    image: "/images/ternak-siaga.png",
+    sourceVisibility: "public",
+    links: [
+      {
+        label: { id: "Demo langsung", en: "Live demo" },
+        href: "https://ternak-siaga-five.vercel.app/",
+        type: "demo",
+      },
+      {
+        label: { id: "GitHub", en: "GitHub" },
+        href: "https://github.com/nafisfhkr/ternak-siaga",
+        type: "repository",
+      },
+    ],
+    content: {
+      id: {
+        title: "TernakSiaga",
+        summary:
+          "Aplikasi pendukung keputusan untuk alokasi agregat logistik evakuasi sapi pada skenario aktivitas gunung api, dilengkapi pemantauan MAGMA, verifikasi bukti, dan mesin optimasi rencana.",
+        problem:
+          "Koordinasi logistik evakuasi ternak membutuhkan pengelolaan inventaris, verifikasi bukti, serta perhitungan alokasi agregat yang terstruktur saat memantau aktivitas gunung api.",
+        approach:
+          "Membangun frontend Next.js dan backend FastAPI dengan PostgreSQL (Supabase), pemrosesan geospasial Shapely, serta solver OR-Tools untuk menyusun rencana evakuasi berlabel SIMULATION dengan alur persetujuan petugas.",
+      },
+      en: {
+        title: "TernakSiaga",
+        summary:
+          "A decision-support application for aggregate cattle evacuation logistics during volcanic activity, featuring MAGMA monitoring, evidence verification, and a plan optimization engine.",
+        problem:
+          "Coordinating livestock evacuation logistics requires structured inventory management, evidence verification, and aggregate allocation planning alongside volcanic activity monitoring.",
+        approach:
+          "Built a Next.js frontend and FastAPI backend with PostgreSQL (Supabase), Shapely geospatial processing, and an OR-Tools solver to generate SIMULATION-labeled evacuation plans with staff approval workflows.",
+      },
+    },
+  },
+  {
     slug: "farmer-creditworthiness",
     categories: ["data-science"],
-    featured: true,
     tech: ["Python", "NumPy", "Streamlit"],
     image: "/Prediksi modal petani.webp",
     sourceVisibility: "public",
