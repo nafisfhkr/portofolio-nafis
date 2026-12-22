@@ -1,6 +1,6 @@
-import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import ProjectTopBar from "@/components/projects/ProjectTopBar";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Project } from "@/types/portfolio";
@@ -29,15 +29,13 @@ export default function ProjectCaseStudy({ project, locale }: ProjectCaseStudyPr
     : undefined;
 
   return (
-    <main className="min-h-screen bg-[#0a0a0c] px-6 pb-24 pt-32 text-[#f1f0f4] lg:px-20">
+    <main className="min-h-screen bg-[#0a0a0c] px-6 pb-24 pt-8 text-[#f1f0f4] md:pt-12 lg:px-20">
       <article className="mx-auto max-w-5xl">
-        <Link
-          href={`/${locale}/projects/${categoryPath[primaryCategory]}`}
-          className="mb-10 inline-flex items-center gap-2 text-sm font-medium text-[#a5a3ad] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e7ec3c]"
-        >
-          <ArrowLeft size={16} aria-hidden="true" />
-          {copy.backToProjects}
-        </Link>
+        <ProjectTopBar
+          locale={locale}
+          backHref={`/${locale}/projects/${categoryPath[primaryCategory]}`}
+          backLabel={copy.backToProjects}
+        />
 
         <header className="mb-12">
           <div className="mb-5 flex flex-wrap gap-2 text-xs">

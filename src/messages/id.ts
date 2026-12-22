@@ -45,12 +45,41 @@ export const id = {
     processDistinction: "Dalam software, saya memeriksa kegunaan dan perilaku fitur. Dalam data, saya memeriksa kualitas data, metode, serta interpretasi hasil.",
     aboutEyebrow: "Tentang saya",
     aboutTitle: "Belajar, membangun, dan terus bertumbuh.",
-    aboutIntro: "Saya menempuh D4 Teknologi Rekayasa Perangkat Lunak di Politeknik Negeri Banyuwangi. Pengalaman magang di software dan data membantu saya melihat satu masalah dari dua sisi.",
+    aboutIntro: "Saya menempuh D4 Teknologi Rekayasa Perangkat Lunak di Politeknik Negeri Banyuwangi dengan IPK 3,87/4,00. Pengalaman magang di software dan data membantu saya melihat satu masalah dari dua sisi.",
     aboutDirection: "Saya ingin membangun solusi yang berguna bagi masyarakat dan menjelaskan keputusan teknisnya dengan jelas.",
-    aboutTrainingLabel: "Pembelajaran terapan",
+    aboutTrainingLabel: "Tech stack",
     aboutTraining: "Coding Camp powered by DBS Foundation · Data Scientist Track. Saya menerapkan analisis data dan machine learning dalam proyek tim Fluensy.",
     aboutToolsLabel: "Teknologi dalam proyek",
     aboutTools: ["Next.js · TypeScript", "Python · SQL", "PostgreSQL · Metabase", "Flutter · Firebase"],
+    achievementsEyebrow: "Prestasi & lomba",
+    achievementsTitle: "Rekam jejak kompetisi.",
+    achievementsIntro: "Tiga pencapaian tingkat nasional dan internasional yang menguji kolaborasi tim serta penerapan solusi teknologi nyata.",
+    achievements: [
+      {
+        year: "2026",
+        level: "Internasional",
+        title: "15th China Innovation & Entrepreneurship Competition",
+        subtitle: "AI + Construction Machinery · AI + Operations",
+        detail: "Kelompok tim kompetisi profesional · Xuzhou, Tiongkok",
+        award: "Excellence Award",
+      },
+      {
+        year: "2026",
+        level: "Nasional",
+        title: "KMIPN VIII — Cipta Inovasi Bidang TIK",
+        subtitle: "Kategori Tingkat Kemampuan Fungsional",
+        detail: "Tim Saya Masih Sanggup · Politeknik Negeri Ujung Pandang",
+        award: "Juara 3",
+      },
+      {
+        year: "2025",
+        level: "Nasional",
+        title: "KMIPN VII — Cipta Inovasi Bidang TIK",
+        subtitle: "Kategori Inovasi Unik",
+        detail: "Tim Sekelas · Politeknik Negeri Padang",
+        award: "Juara 2",
+      },
+    ],
     footerSections: "Jelajahi",
     footerBackTop: "Kembali ke atas",
   },
@@ -76,7 +105,7 @@ export const id = {
   about: {
     title: "Tentang Saya",
     introduction:
-      "Saya adalah mahasiswa tingkat akhir D4 Teknologi Rekayasa Perangkat Lunak (IPK 3,84/4,00) dan Data Scientist Intern di SEAL.",
+      "Saya adalah mahasiswa tingkat akhir D4 Teknologi Rekayasa Perangkat Lunak (IPK 3,87/4,00) dan Data Scientist Intern di SEAL.",
     focus:
       "Fokus saya terbagi menjadi dua pilar utama: membangun aplikasi berskala produksi menggunakan Next.js, TypeScript, dan Flutter, serta menganalisis dan mengolah data melalui Python dan algoritma Machine Learning. Saya percaya bahwa arsitektur kode yang baik sama pentingnya dengan algoritma yang cerdas.",
     achievement:
@@ -123,7 +152,7 @@ export const id = {
         school: "Politeknik Negeri Banyuwangi",
         degree: "D4 Teknologi Rekayasa Perangkat Lunak",
         period: "2023 - Sekarang",
-        description: "Berfokus pada Software Engineering dengan IPK 3,84/4,00.",
+        description: "Berfokus pada Software Engineering dengan IPK 3,87/4,00.",
       },
       {
         school: "SMAN 1 Ngronggot",

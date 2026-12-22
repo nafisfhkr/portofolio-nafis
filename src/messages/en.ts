@@ -47,12 +47,41 @@ export const en = {
     processDistinction: "In software, I check usability and feature behavior. In data, I check data quality, methods, and the interpretation of results.",
     aboutEyebrow: "About me",
     aboutTitle: "Learning, building, and growing.",
-    aboutIntro: "I study for an applied bachelor's degree in Software Engineering Technology at Politeknik Negeri Banyuwangi. Internships in software and data have taught me to approach one problem from two directions.",
+    aboutIntro: "I study for an applied bachelor's degree in Software Engineering Technology at Politeknik Negeri Banyuwangi (GPA 3.87/4.00). Internships in software and data have taught me to approach one problem from two directions.",
     aboutDirection: "I want to build useful solutions for communities and explain technical decisions clearly.",
-    aboutTrainingLabel: "Applied learning",
+    aboutTrainingLabel: "Tech stack",
     aboutTraining: "Coding Camp powered by DBS Foundation · Data Scientist Track. I applied data analysis and machine learning in the Fluensy team project.",
     aboutToolsLabel: "Technologies used in projects",
     aboutTools: ["Next.js · TypeScript", "Python · SQL", "PostgreSQL · Metabase", "Flutter · Firebase"],
+    achievementsEyebrow: "Achievements & competitions",
+    achievementsTitle: "Competition track record.",
+    achievementsIntro: "Three national and international honors built through teamwork and applied engineering.",
+    achievements: [
+      {
+        year: "2026",
+        level: "International",
+        title: "15th China Innovation & Entrepreneurship Competition",
+        subtitle: "AI + Construction Machinery · AI + Operations",
+        detail: "Professional competition team track · Xuzhou, China",
+        award: "Excellence Award",
+      },
+      {
+        year: "2026",
+        level: "National",
+        title: "KMIPN VIII — ICT Innovation Creation",
+        subtitle: "Functional Capability Level Category",
+        detail: "Team Saya Masih Sanggup · Politeknik Negeri Ujung Pandang",
+        award: "3rd Place",
+      },
+      {
+        year: "2025",
+        level: "National",
+        title: "KMIPN VII — ICT Innovation Creation",
+        subtitle: "Unique Innovation Category",
+        detail: "Team Sekelas · Politeknik Negeri Padang",
+        award: "2nd Place",
+      },
+    ],
     footerSections: "Explore",
     footerBackTop: "Back to top",
   },
@@ -78,7 +107,7 @@ export const en = {
   about: {
     title: "About Me",
     introduction:
-      "I am a final-year Software Engineering Technology student (GPA: 3.84/4.00) and a Data Scientist Intern at SEAL.",
+      "I am a final-year Software Engineering Technology student (GPA: 3.87/4.00) and a Data Scientist Intern at SEAL.",
     focus:
       "My focus has two main pillars: building production-scale applications with Next.js, TypeScript, and Flutter, and analyzing and processing data with Python and machine learning algorithms. I believe good code architecture matters as much as a smart algorithm.",
     achievement:
@@ -125,7 +154,7 @@ export const en = {
         school: "Politeknik Negeri Banyuwangi",
         degree: "Applied Bachelor's in Software Engineering Technology",
         period: "2023 - Present",
-        description: "Focused on Software Engineering, with a current GPA of 3.84/4.00.",
+        description: "Focused on Software Engineering, with a current GPA of 3.87/4.00.",
       },
       {
         school: "SMAN 1 Ngronggot",

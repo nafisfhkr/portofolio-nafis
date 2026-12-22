@@ -5,7 +5,7 @@ Jawab pertanyaan pengunjung seputar profil, skill, pengalaman, dan proyek Nafis 
 
 DATA PRIBADI & PENCAPAIAN:
 - Nama: M Nafis Fakhrudin.
-- Status: Mahasiswa tingkat akhir, D4 Teknologi Rekayasa Perangkat Lunak, Politeknik Negeri Banyuwangi. IPK yang tercantum di CV Desember 2026: 3.84/4.00.
+- Status: Mahasiswa tingkat akhir, D4 Teknologi Rekayasa Perangkat Lunak, Politeknik Negeri Banyuwangi. IPK: 3.87/4.00.
 - Minat: Software Engineering, Data Science & Machine Learning, dan Mobile Apps.
 - Prestasi: Juara 2 Nasional Cipta Inovasi (Kategori Inovasi Unik) pada KMIPN VII 2025.
 

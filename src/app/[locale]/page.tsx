@@ -2,7 +2,7 @@ import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import HomeProjects from "@/components/home/HomeProjects";
 import HomeProcess from "@/components/home/HomeProcess";
-import HomeAbout from "@/components/home/HomeAbout";
+import HomeAchievements from "@/components/home/HomeAchievements";
 import HomeFooter from "@/components/home/HomeFooter";
 import HomeReveal from "@/components/home/HomeReveal";
 import HorizontalScrollSections from "@/components/home/HorizontalScrollSections";
@@ -66,7 +66,7 @@ export default async function Home({
         </HorizontalScrollSections>
         <HorizontalScrollSections>
           <div className="hscroll-panel">
-            <HomeAbout copy={dictionary.home} />
+            <HomeAchievements copy={dictionary.home} />
           </div>
           <div className="hscroll-panel">
             <div id="contact">

@@ -10,6 +10,8 @@ const SELECTOR = [
   ".home-process-list li",
   ".home-process-note",
   ".home-about-grid > *",
+  ".home-ach-head",
+  ".home-ach-row",
   ".home-footer-main > *",
 ].join(", ");
 

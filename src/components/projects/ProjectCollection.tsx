@@ -1,4 +1,5 @@
 import ProjectCard from "@/components/projects/ProjectCard";
+import ProjectTopBar from "@/components/projects/ProjectTopBar";
 import { getProjectsByCategory } from "@/data/projects";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/messages/id";
@@ -24,8 +25,9 @@ export default function ProjectCollection({
     category === "software-engineering" ? copy.softwareTitle : copy.dataTitle;
 
   return (
-    <main className="min-h-screen bg-[#0a0a0c] px-6 pb-24 pt-32 text-[#f1f0f4] lg:px-20">
+    <main className="min-h-screen bg-[#0a0a0c] px-6 pb-24 pt-8 text-[#f1f0f4] md:pt-12 lg:px-20">
       <div className="mx-auto max-w-7xl">
+        <ProjectTopBar locale={locale} backHref={`/${locale}`} />
         <header className="mb-14 max-w-3xl">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#c7aaf3]">
             {categoryLabel}

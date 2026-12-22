@@ -36,7 +36,17 @@
 .home-card-link:focus-visible { outline: 2px solid #e7ec3c; outline-offset: 7px; border-radius: 2px; }
 
 .home-project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
-.home-projects-center { width: 100%; height: min(560px, 76vh); display: flex; align-items: center; justify-content: center; }
+.home-projects-layout { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); align-items: center; gap: clamp(32px, 5vw, 72px); max-width: 1320px; margin: 0 auto; }
+.home-projects-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.home-projects-copy h2 { margin: 14px 0 18px; font-size: clamp(2.3rem, 4.6vw, 4.25rem); line-height: 1.04; letter-spacing: -.045em; font-weight: 600; color: #f4f3f7; }
+.home-projects-intro { margin: 0; max-width: 44ch; color: #aaa9b3; font-size: clamp(.98rem, 1.25vw, 1.12rem); line-height: 1.65; }
+.home-projects-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.home-projects-pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid rgba(255,255,255,.15); border-radius: 999px; background: rgba(255,255,255,.04); color: #f1f0f4; font-size: .88rem; font-weight: 500; text-decoration: none; transition: border-color .2s, background-color .2s, color .2s; }
+.home-projects-pill span:last-child { color: #e7ec3c; }
+.home-projects-pill:hover { border-color: rgba(231,236,60,.55); background: rgba(231,236,60,.08); }
+.home-projects-pill:focus-visible { outline: 2px solid #e7ec3c; outline-offset: 3px; }
+.home-projects-hint { margin: 18px 0 0; font-size: .82rem; color: #7e7d88; letter-spacing: .01em; }
+.home-projects-center { width: 100%; height: min(500px, 72vh); display: flex; align-items: center; justify-content: center; min-width: 0; }
 .home-swap-inner { display: flex; flex-direction: column; height: 100%; padding: 12px; gap: 10px; }
 .home-swap-head { display: flex; align-items: center; gap: 10px; padding: 2px 4px; }
 .card-swap-num { color: #e7ec3c; font-size: .78rem; font-weight: 600; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
@@ -70,6 +80,33 @@
 .home-process-list h3 { margin: 26px 0 12px; font-size: clamp(1.2rem, 1.8vw, 2rem); }
 .home-process-list p, .home-process-note { color: #aaa9b3; line-height: 1.65; }
 .home-process-note { max-width: 70ch; margin-top: 54px; padding-left: 20px; border-left: 2px solid #c7aaf3; }
+
+.home-achievements { padding-top: clamp(88px, 11vh, 108px); padding-bottom: clamp(48px, 7vh, 72px); }
+.home-ach-wrap { max-width: 1180px; margin: 0 auto; width: 100%; }
+.home-ach-head { max-width: 680px; margin-bottom: clamp(18px, 3vh, 30px); }
+.home-ach-head h2 { margin: 10px 0 10px; font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.05; letter-spacing: -.04em; font-weight: 600; color: #f4f3f7; min-height: 1.12em; }
+.home-ach-caret { display: inline-block; width: 3px; height: .82em; margin-left: 4px; vertical-align: -0.06em; border-radius: 2px; background: #e7ec3c; animation: home-ach-blink 1s steps(1) infinite; }
+@keyframes home-ach-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.home-ach-head p { margin: 0; color: #aaa9b3; font-size: clamp(.94rem, 1.15vw, 1.05rem); line-height: 1.55; }
+.home-ach-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(255,255,255,.14); }
+.home-ach-row { display: grid; grid-template-columns: 164px minmax(0, 1fr) auto; align-items: start; gap: clamp(14px, 2.6vw, 32px); padding: clamp(14px, 2.2vh, 22px) 0; border-bottom: 1px solid rgba(255,255,255,.12); transition: background-color .2s; }
+.home-ach-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.home-ach-year { font-size: .92rem; font-weight: 600; color: #f1f0f4; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.home-ach-badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(199,170,243,.32); background: rgba(199,170,243,.08); color: #c7aaf3; font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.home-ach-badge.is-intl { border-color: rgba(231,236,60,.4); background: rgba(231,236,60,.1); color: #e7ec3c; }
+.home-ach-body { min-width: 0; }
+.home-ach-body h3 { margin: 0; font-size: clamp(1.08rem, 1.5vw, 1.38rem); line-height: 1.25; font-weight: 600; letter-spacing: -.02em; color: #f4f3f7; }
+.home-ach-sub { margin: 4px 0 0; font-size: .9rem; color: #d6d5de; line-height: 1.4; }
+.home-ach-detail { margin: 3px 0 0; font-size: .82rem; color: #8f8e9a; line-height: 1.4; }
+.home-ach-award { text-align: right; white-space: nowrap; padding-top: 2px; }
+.home-ach-award span { font-size: clamp(.98rem, 1.35vw, 1.2rem); font-weight: 600; letter-spacing: -.02em; color: #e7ec3c; }
+
+@media (max-width: 768px) {
+  .home-achievements { padding-top: 84px; padding-bottom: 64px; }
+  .home-ach-row { grid-template-columns: 1fr; gap: 8px; padding: 16px 0; }
+  .home-ach-meta { flex-direction: row; align-items: center; gap: 10px; }
+  .home-ach-award { text-align: left; padding-top: 2px; }
+}
 
 [data-reveal] {
   transition: opacity .7s ease, transform .85s cubic-bezier(.2,.8,.2,1);
@@ -108,11 +145,20 @@
   }
 }
 
+@media (max-width: 960px) {
+  .home-projects-layout { grid-template-columns: 1fr; gap: 40px; }
+  .home-projects-center { height: clamp(320px, 68vw, 440px); }
+}
+
 @media (max-width: 768px) {
   .home-section { padding: 76px 20px; }
   .home-section::before { width: 90vw; right: -40%; top: -5%; }
   .home-experience-grid { grid-template-columns: 1fr; }
   .home-experience-card { min-height: auto; gap: 42px; border-radius: 20px; }
+  .home-projects-links { margin-top: 20px; }
+  .home-projects-pill { padding: 9px 14px; font-size: .84rem; }
+  .home-projects-hint { margin-top: 14px; }
+  .home-projects-center { height: clamp(290px, 76vw, 390px); }
   .home-project-grid { grid-template-columns: 1fr; }
   .home-project-card { border-radius: 20px; }
   .home-project-categories { align-items: stretch; flex-direction: column; }

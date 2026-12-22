@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-const HORIZONTAL_SECTION_IDS = new Set(["projects", "process", "about", "contact"]);
+const HORIZONTAL_SECTION_IDS = new Set(["projects", "process", "achievements", "about", "contact"]);
 const SCROLL_MULTIPLIER_DEFAULT = 1.5;
 const SCROLL_MULTIPLIER_SWAP = 2.4;
 
@@ -14,6 +14,7 @@ const ITEM_SELECTOR = [
 const TEXT_SELECTOR = [
   ".home-eyebrow",
   ".home-section-heading p",
+  ".home-ach-head p",
   ".home-project-category",
   ".home-project-body h3",
   ".home-project-body p",
@@ -34,6 +35,8 @@ const LINE_SELECTOR = [
   ".home-process-list",
   ".home-process-list li",
   ".home-process-note",
+  ".home-ach-list",
+  ".home-ach-row",
   ".home-about-statement",
   ".home-card-link",
 ].join(", ");
@@ -100,7 +103,7 @@ export default function HorizontalScrollSections({ children }: { children: React
     const clearScrubStyles = () => {
       rail
         .querySelectorAll<HTMLElement>(
-          `${ITEM_SELECTOR}, ${TEXT_SELECTOR}, ${LINE_SELECTOR}, .home-process-index, .home-process-list h3, .home-process-list p, .hscroll-word, .home-section-heading h2, #contact h2`,
+          `${ITEM_SELECTOR}, ${TEXT_SELECTOR}, ${LINE_SELECTOR}, .home-process-index, .home-process-list h3, .home-process-list p, .home-ach-meta, .home-ach-body, .home-ach-award, .hscroll-word, .home-section-heading h2, #contact h2`,
         )
         .forEach((el) => {
           el.style.opacity = "";
@@ -115,6 +118,8 @@ export default function HorizontalScrollSections({ children }: { children: React
       const vw = Math.max(1, window.innerWidth);
       const trackRect = track.getBoundingClientRect();
       const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+      // Vertical enter progress (1 -> 0) when scrolling down into the top of the pinned track
+      const verticalEnter = clamp01(trackRect.top / (window.innerHeight * 0.72));
       // Vertical exit progress (0 -> 1) when scrolling down past the pinned track
       const verticalExit = clamp01((-trackRect.top - scrollable) / (window.innerHeight * 0.55));
 
@@ -123,7 +128,9 @@ export default function HorizontalScrollSections({ children }: { children: React
         const dist = (panel.offsetLeft - x) / vw;
         const absDist = Math.abs(dist);
         const dir = dist >= 0 ? 1 : -1;
+        const isFirstPanel = panelIndex === 0;
         const isLastPanel = panelIndex === panels.length - 1;
+        const vEnter = isFirstPanel ? verticalEnter : 0;
         const vExit = isLastPanel ? verticalExit : 0;
 
         // Heading container floats with gentle counter-parallax depth
@@ -151,6 +158,30 @@ export default function HorizontalScrollSections({ children }: { children: React
         if (processList) {
           processList.style.borderColor = `rgba(255,255,255,${(0.18 * lineAlpha).toFixed(3)})`;
         }
+
+        const achList = panel.querySelector<HTMLElement>(".home-ach-list");
+        if (achList) {
+          const achAlpha = clamp01(1 - Math.max(absDist * 1.45, vEnter * 1.2));
+          achList.style.borderColor = `rgba(255,255,255,${(0.14 * achAlpha).toFixed(3)})`;
+        }
+
+        // Sequential step-by-step enter (vertical from above) & exit (horizontal to Contact)
+        panel.querySelectorAll<HTMLElement>(".home-ach-row").forEach((row, index) => {
+          // Stagger rows 1, 2, 3 so row 1 arrives first, then row 2, then row 3
+          const enterSpan = 0.55;
+          const enterStart = index * 0.16;
+          const enterE = clamp01((vEnter - (0.35 - enterStart)) / enterSpan);
+          const exitE = clamp01((absDist - index * 0.08) / 0.52);
+          const e = Math.max(enterE, exitE);
+          const tx = exitE > enterE ? dir * exitE * (48 + index * 18) : 0;
+          const ty = enterE > exitE ? enterE * 48 : exitE * 22;
+          const scale = 1 - e * 0.055;
+
+          row.style.opacity = (1 - e).toFixed(3);
+          row.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+          row.style.filter = e > 0.04 ? `blur(${(e * 4).toFixed(1)}px)` : "none";
+          row.style.borderColor = `rgba(255,255,255,${(0.12 * (1 - e)).toFixed(3)})`;
+        });
 
         // Sequential step-by-step enter & exit for 01..05 process items
         panel.querySelectorAll<HTMLElement>(".home-process-list li").forEach((li, index) => {

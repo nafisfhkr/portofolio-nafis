@@ -26,6 +26,7 @@ export default function Navbar({ locale, copy }: NavbarProps) {
   const pathname = usePathname();
   const homePath = `/${locale}`;
   const isHome = pathname === homePath;
+  const isProjectsPage = pathname?.startsWith(`${homePath}/projects`) ?? false;
   const [activeSection, setActiveSection] = useState<SectionId>("home");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProjectsOpen, setIsProjectsOpen] = useState(false);
@@ -56,7 +57,7 @@ export default function Navbar({ locale, copy }: NavbarProps) {
 
   const getSectionHref = (id: SectionId) => `${homePath}#${id}`;
 
-  if (isHome) return null;
+  if (isHome || isProjectsPage) return null;
 
   const renderSectionLinks = (mobile = false) => (
     <>
