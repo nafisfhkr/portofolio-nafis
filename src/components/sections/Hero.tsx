@@ -1,92 +1,56 @@
-﻿import LiquidEther from '../ui/LiquidEther';
+"use client";
 
-export default function Hero() {
+import Link from "next/link";
+import Image from "next/image";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
+import type { Dictionary } from "@/messages/id";
+
+export default function Hero({ copy }: { copy: Dictionary["hero"] }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -28]);
+
   return (
-    <section className="relative min-h-screen w-full overflow-hidden flex items-center justify-center lg:justify-start lg:px-20 bg-[#060010]">
-      
-      {/* --- BACKGROUND LIQUID ETHER --- */}
-      <div className="absolute inset-0 z-10">
-        <LiquidEther
-          colors={['#5227FF', '#FF9FFC', '#B19EEF']}
-          mouseForce={20}
-          cursorSize={100}
-          isViscous={false}
-          viscous={30}
-          iterationsViscous={32}
-          iterationsPoisson={32}
-          resolution={0.5}
-          isBounce={false}
-          autoDemo={true}
-          autoSpeed={0.5}
-          autoIntensity={2.2}
-          takeoverDuration={0.25}
-          autoResumeDelay={3000}
-          autoRampDuration={0.6}
-        />
-      </div>
-
-      {/* --- KONTEN UTAMA --- */}
-      <div className="relative z-20 text-center lg:text-left px-6">
-        
-        {/* Judul Nama */}
-        <h1 className="text-5xl md:text-7xl lg:text-9xl font-black tracking-tighter text-white uppercase leading-none">
-          M NAFIS <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-200 to-gray-500">
-            Fakhrudin
-          </span>
-        </h1>
-
-        {/* Deskripsi */}
-        <p className="mt-6 text-sm md:text-base lg:text-lg font-light tracking-[0.3em] text-gray-400 uppercase">
-          Software Engineering Student & Tech Enthusiast
-        </p>
-
-        {/* Tombol Aksi (Resume) */}
-        <div className="mt-10 flex flex-col md:flex-row gap-4 justify-center lg:justify-start">
-          <a
-            href="/Resume_Nafis.pdf"
-            download
-            className="group relative inline-flex items-center gap-3 rounded-full bg-white px-8 py-4 text-sm font-bold text-black transition-all hover:bg-gray-200 hover:scale-105 shadow-[0_0_20px_rgba(255,255,255,0.3)] hover:shadow-[0_0_30px_rgba(255,255,255,0.5)]"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="h-4 w-4 transition-transform group-hover:translate-y-1"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 3v12" />
-              <path d="M7 10l5 5 5-5" />
-              <path d="M5 21h14" />
-            </svg>
-            RESUME
-          </a>
+    <section ref={sectionRef} className="relative isolate overflow-hidden bg-[#f6f4ef] px-6 pb-20 pt-32 text-[#20231f] sm:pt-36 lg:min-h-[92vh] lg:px-20 lg:pb-24">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-20 h-80 w-80 rounded-full bg-[#e9e4d8] blur-3xl" />
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.15fr_.85fr] lg:gap-20">
+        <div className="order-2 lg:order-1">
+          <p className="mb-8 text-xs font-semibold uppercase tracking-[0.28em] text-[#76796f]">Portfolio · 2026</p>
+          <h1 className="max-w-4xl text-[clamp(3.5rem,9vw,8.5rem)] font-semibold leading-[.84] tracking-[-.075em]">
+            M Nafis<br /><span className="font-serif font-normal italic tracking-[-.065em]">Fakhrudin</span>
+          </h1>
+          <p className="mt-8 max-w-xl text-base leading-7 text-[#686b64] sm:text-lg">{copy.role}</p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <a href="/Resume_Nafis.pdf" download className="inline-flex min-h-12 items-center rounded-full bg-[#28352c] px-6 text-sm font-semibold text-white transition hover:bg-[#425746]">{copy.resumeAction}</a>
+            <Link href="#projects" className="inline-flex min-h-12 items-center rounded-full border border-[#c9c8bf] px-6 text-sm font-semibold text-[#30342e] transition hover:border-[#28352c]">{copy.exploreProjects}</Link>
+          </div>
+          <div className="mt-14 flex gap-6 text-[11px] font-semibold uppercase tracking-[.18em] text-[#76796f]">
+            <a href="https://github.com/nafisfhkr" className="transition hover:text-[#28352c]">GitHub</a>
+            <a href="https://www.linkedin.com/in/m-nafis-fakhrudin-76a746377/" className="transition hover:text-[#28352c]">LinkedIn</a>
+            <a href="https://www.instagram.com/_nafisfakhru?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" className="transition hover:text-[#28352c]">Instagram</a>
+          </div>
         </div>
-      </div>
 
-      {/* --- SOCIAL ICONS --- */}
-      <div className="absolute bottom-10 left-10 z-20 hidden lg:flex gap-6 text-white/40 text-sm tracking-widest font-medium">
-        <a 
-          href="https://github.com/nafisfhkr" 
-          className="hover:text-white hover:scale-110 transition-all duration-300"
-        >
-          GITHUB
-        </a>
-        <a 
-          href="https://www.linkedin.com/in/m-nafis-fakhrudin-76a746377/" 
-          className="hover:text-white hover:scale-110 transition-all duration-300"
-        >
-          LINKEDIN
-        </a>
-        <a 
-          href="https://www.instagram.com/_nafisfakhru?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" 
-          className="hover:text-white hover:scale-110 transition-all duration-300"
-        >
-          INSTAGRAM
-        </a>
+        <motion.div className="order-1 mx-auto w-full max-w-[430px] lg:order-2" style={reduceMotion ? undefined : { y: portraitY }}>
+          <div className="portrait-frame relative aspect-[4/5] overflow-hidden rounded-[48%_48%_18px_18px] border border-[#dedbd1] bg-[#e9e5da]">
+            <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_55%_35%,#f8f6f0_0%,#e9e5da_58%,#dcd7ca_100%)]" />
+            <div className="absolute inset-x-[8%] bottom-0 top-[7%] overflow-hidden rounded-[48%_48%_14px_14px]">
+              <Image
+                src="/images/nafis-portrait.webp"
+                alt={copy.portraitAlt}
+                fill
+                priority
+                sizes="(max-width: 768px) 88vw, 430px"
+                className="object-cover object-center"
+              />
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

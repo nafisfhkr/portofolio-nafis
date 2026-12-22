@@ -1,5 +1,7 @@
 'use client';
 
+import type { Dictionary } from "@/messages/id";
+
 const skills = [
   { name: "Flutter", icon: "https://cdn.simpleicons.org/flutter/02569B" },
   { name: "Laravel", icon: "https://cdn.simpleicons.org/laravel/FF2D20" },
@@ -20,17 +22,17 @@ const skills = [
   {name:"postgreSQL", icon:"https://cdn.simpleicons.org/postgresql/4169E1"} 
 ];
 
-export default function SkillsGrid() {
+export default function SkillsGrid({ copy }: { copy: Dictionary["skills"] }) {
   return (
-    <section className="bg-black py-24 px-6 lg:px-20 border-t border-white/5">
+    <section className="bg-[#f3f1eb] py-24 px-6 lg:px-20 border-t border-[#e8e6df]">
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="mb-16">
-          <h2 className="text-4xl lg:text-6xl font-black uppercase tracking-tighter italic text-white">
-            Tools & <span className="text-gray-600">Technologies</span>
+          <h2 className="text-4xl lg:text-6xl font-semibold tracking-[-.06em] text-[#20231f]">
+            {copy.title}
           </h2>
           <p className="text-gray-500 mt-4 max-w-lg text-sm uppercase tracking-widest font-bold">
-            Kumpulan teknologi yang saya gunakan untuk membangun solusi digital.
+            {copy.description}
           </p>
         </div>
 
@@ -39,13 +41,13 @@ export default function SkillsGrid() {
           {skills.map((skill, i) => (
             <div 
               key={i} 
-              className="group flex flex-col items-center justify-center gap-4 bg-[#0a0a0a] border border-white/5 p-8 rounded-[2rem] hover:bg-white hover:border-white transition-all duration-500 cursor-default shadow-xl"
+              className="group flex flex-col items-center justify-center gap-4 bg-[#fffefa] border border-[#e5e3dc] p-8 rounded-2xl hover:border-[#a8aa9f] transition-all duration-300 cursor-default"
             >
               <div className="relative w-12 h-12 flex items-center justify-center">
                 <img 
                   src={skill.icon} 
                   alt={skill.name} 
-                  className="w-full h-full object-contain filter brightness-110 group-hover:brightness-100 group-hover:scale-110 transition-all duration-500" 
+                  className="w-full h-full object-contain transition-all duration-300 group-hover:scale-110" 
                 />
               </div>
               <span className="font-bold uppercase tracking-[0.2em] text-[10px] text-gray-500 group-hover:text-black transition-colors text-center">

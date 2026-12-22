@@ -29,6 +29,7 @@ export default function VideoModal({ isOpen, onClose, videoUrl, title }: VideoMo
       <div 
         className="relative w-full max-w-4xl"
         onClick={(e) => e.stopPropagation()}
+        data-lenis-prevent
       >
         {/* Close Button */}
         <button
